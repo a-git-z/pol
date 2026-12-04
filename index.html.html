@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Labor-Detektiv Kreuzworträtsel – Spielerische Diagnostik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Nunito', 'sans-serif'],
+            sans: ['Nunito', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-warm-1: #fff5eb;
+      --bg-warm-2: #ffe4e6;
+      --bg-warm-3: #e0f2fe;
+      --bg-warm-4: #fef9c3;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #fff5eb 0%, #ffe4ec 32%, #e0f7fa 68%, #fef9c3 100%);
+      background-attachment: fixed;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* Fröhliche 3D-Spielkarten-Optik */
+    .playful-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 3px solid #ffffff;
+      box-shadow: 0 12px 28px -6px rgba(244, 63, 94, 0.14), 0 6px 0 0 rgba(203, 213, 225, 0.65);
+    }
+
+    .playful-btn {
+      transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 0 0 rgba(15, 23, 42, 0.16);
+    }
+    .playful-btn:hover {
+      transform: translateY(-2px);
+    }
+    .playful-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 0 rgba(15, 23, 42, 0.16);
+    }
+
+    /* Schwebe-Animationen für Hintergrund-Illustrationen */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-16px) rotate(4deg); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(14px) rotate(-5deg); }
+    }
+    @keyframes pulseBeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.12); }
+      30% { transform: scale(0.98); }
+      45% { transform: scale(1.08); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      75% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .anim-float { animation: floatSlow 7s ease-in-out infinite; }
+    .anim-float-rev { animation: floatReverse 8.5s ease-in-out infinite; }
+    .anim-heartbeat { animation: pulseBeat 2.4s ease-in-out infinite; transform-origin: center; }
+    .anim-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Kreuzworträtsel-Zellen */
+    .cw-cell {
+      aspect-ratio: 1 / 1;
+      transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .cw-cell-active {
+      background: #fef08a !important;
+      border-color: #f59e0b !important;
+      transform: scale(1.07);
+      z-index: 20;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+    }
+    .cw-cell-word {
+      background: #e0f2fe;
+      border-color: #38bdf8;
+    }
+    .cw-cell-solved {
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+      border-color: #22c55e !important;
+      color: #14532d !important;
+    }
+    .cw-cell-wrong {
+      background: #ffe4e6 !important;
+      border-color: #f43f5e !important;
+      color: #9f1239 !important;
+    }
+    .cw-cell-bonus {
+      background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+      border-color: #f59e0b;
+    }
+
+    /* Konfetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Smooth Anchor Scroll & Mobile Keyboard Keys */
+    html {
+      scroll-behavior: smooth;
+    }
+    .mobile-key {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mobile-key:active {
+      transform: scale(0.92);
+      background-color: #fde68a;
+    }
+  </style>
+</head>
+<body class="min-h-screen relative selection:bg-amber-300 selection:text-slate-900 pb-44 lg:pb-10">
+
+  <!-- Konfetti-Leinwand für Belohnungen -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- ======================================================================= -->
+  <!-- REICHHALTIGE ILLUSTRIERTE SVG-HINTERGRUNDSZENEN (BUNT & LEBENDIG)       -->
+  <!-- ======================================================================= -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <!-- Sonnige Farbkleckse im Hintergrund -->
+    <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-gradient-to-br from-rose-300/45 to-amber-200/45 blur-3xl"></div>
+    <div class="absolute top-1/3 -right-28 w-[28rem] h-[28rem] rounded-full bg-gradient-to-br from-teal-300/45 to-sky-300/45 blur-3xl"></div>
+    <div class="absolute -bottom-24 left-1/4 w-[30rem] h-[30rem] rounded-full bg-gradient-to-br from-violet-300/40 to-amber-200/45 blur-3xl"></div>
+
+    <!-- Illustration 1: Fröhliches Herz mit Stethoskop-Welle (Oben Links) -->
+    <svg class="absolute top-16 left-4 sm:left-10 w-28 sm:w-36 h-28 sm:h-36 opacity-80 anim-float" viewBox="0 0 160 160">
+      <circle cx="80" cy="80" r="70" fill="#ffe4e6" stroke="#fda4af" stroke-width="3" stroke-dasharray="8 6" />
+      <path class="anim-heartbeat" d="M80 118 C80 118 36 88 36 58 C36 42 49 32 63 32 C72 32 77 37 80 43 C83 37 88 32 97 32 C111 32 124 42 124 58 C124 88 80 118 80 118 Z" fill="#fb7185" stroke="#e11d48" stroke-width="3.5" />
+      <!-- Fröhliches Gesicht im Herz -->
+      <circle cx="67" cy="64" r="3.5" fill="#fff" />
+      <circle cx="93" cy="64" r="3.5" fill="#fff" />
+      <path d="M72 74 Q80 82 88 74" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+      <!-- EKG-Linie -->
+      <path d="M22 92 L50 92 L58 76 L68 106 L78 82 L86 92 L138 92" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+
+    <!-- Illustration 2: Bunte Reagenzgläser & Blubberblasen (Oben Rechts) -->
+    <svg class="absolute top-20 right-4 sm:right-12 w-28 sm:w-40 h-28 sm:h-40 opacity-85 anim-float-rev" viewBox="0 0 180 180">
+      <circle cx="90" cy="95" r="72" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="3" />
+      <!-- Reagenzglas 1 (Türkis) -->
+      <g transform="rotate(-14 68 95)">
+        <rect x="54" y="42" width="28" height="94" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="3.5" />
+        <path d="M56 82 L80 82 L80 120 A12 12 0 0 1 56 120 Z" fill="#2dd4bf" />
+        <rect x="49" y="37" width="38" height="8" rx="4" fill="#38bdf8" stroke="#0284c7" stroke-width="2.5" />
+        <circle cx="64" cy="96" r="3" fill="#fff" opacity="0.8" />
+        <circle cx="72" cy="108" r="2.5" fill="#fff" opacity="0.8" />
+      </g>
+      <!-- Reagenzglas 2 (Sonnengelb / Koralle) -->
+      <g transform="rotate(12 114 95)">
+        <rect x="100" y="46" width="28" height="90" rx="14" fill="#ffffff" stroke="#d97706" stroke-width="3.5" />
+        <path d="M102 88 L126 88 L126 120 A12 12 0 0 1 102 120 Z" fill="#fbbf24" />
+        <rect x="95" y="41" width="38" height="8" rx="4" fill="#fb923c" stroke="#d97706" stroke-width="2.5" />
+        <circle cx="112" cy="102" r="3" fill="#fff" opacity="0.85" />
+      </g>
+      <!-- Funkelnde Sterne -->
+      <path d="M90 20 L93 29 L102 32 L93 35 L90 44 L87 35 L78 32 L87 29 Z" fill="#f59e0b" />
+      <circle cx="42" cy="48" r="5" fill="#fb7185" />
+      <circle cx="144" cy="54" r="4.5" fill="#a78bfa" />
+    </svg>
+
+    <!-- Illustration 3: Mikroskop & Leukozyten-Freunde (Unten Links) -->
+    <svg class="absolute bottom-8 left-4 sm:left-10 w-32 sm:w-44 h-32 sm:h-44 opacity-85 anim-float-rev" viewBox="0 0 180 180">
+      <circle cx="90" cy="95" r="72" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="3" />
+      <!-- Mikroskop -->
+      <rect x="50" y="136" width="80" height="14" rx="7" fill="#7c3aed" />
+      <path d="M106 136 C126 122 126 84 104 68" fill="none" stroke="#8b5cf6" stroke-width="11" stroke-linecap="round" />
+      <rect x="74" y="42" width="18" height="44" rx="6" transform="rotate(-24 83 64)" fill="#38bdf8" stroke="#0369a1" stroke-width="3" />
+      <rect x="58" y="106" width="44" height="8" rx="4" fill="#f59e0b" />
+      <!-- Süßer Leukozyt (weiße Blutzelle) -->
+      <circle cx="46" cy="66" r="18" fill="#ffffff" stroke="#38bdf8" stroke-width="3" />
+      <circle cx="41" cy="64" r="2.5" fill="#0f172a" />
+      <circle cx="51" cy="64" r="2.5" fill="#0f172a" />
+      <path d="M42 71 Q46 75 50 71" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" />
+    </svg>
+
+    <!-- Illustration 4: Starke Muskelzelle & Rote Blutkörperchen (Unten Rechts) -->
+    <svg class="absolute bottom-8 right-4 sm:right-12 w-32 sm:w-44 h-32 sm:h-44 opacity-85 anim-float" viewBox="0 0 180 180">
+      <circle cx="90" cy="95" r="72" fill="#fef3c7" stroke="#fcd34d" stroke-width="3" />
+      <!-- Fröhlicher Bizeps / Muskel-Symbol -->
+      <path d="M52 114 C44 92 60 68 82 74 C92 56 122 60 124 84 C126 108 106 124 82 124 L62 124 C56 124 53 119 52 114 Z" fill="#fb923c" stroke="#ea580c" stroke-width="3.5" />
+      <!-- Rote Blutkörperchen -->
+      <ellipse cx="128" cy="48" rx="16" ry="11" transform="rotate(-20 128 48)" fill="#f43f5e" stroke="#be123c" stroke-width="2.5" />
+      <ellipse cx="128" cy="48" rx="7" ry="4" transform="rotate(-20 128 48)" fill="#fda4af" />
+      <ellipse cx="48" cy="54" rx="13" ry="9" transform="rotate(18 48 54)" fill="#fb7185" stroke="#be123c" stroke-width="2" />
+      <!-- Sterne -->
+      <path d="M138 118 L141 125 L148 128 L141 131 L138 138 L135 131 L128 128 L135 125 Z" fill="#10b981" />
+    </svg>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- HAUPT-APP CONTAINER                                                     -->
+  <!-- ======================================================================= -->
+  <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-4 sm:space-y-5">
+
+    <!-- ===================================================================== -->
+    <!-- KOPFZEILE MIT SPIEL-STATUS, PUNKTEN, STREAK & SOUND-SCHALTER          -->
+    <!-- ===================================================================== -->
+    <header class="playful-card rounded-3xl px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-rose-500 via-orange-400 to-amber-400 flex items-center justify-center text-white shadow-md shrink-0">
+          <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <h1 class="font-display text-lg sm:text-2xl lg:text-3xl font-bold text-slate-800 tracking-tight leading-tight">
+              Labor-Detektiv Kreuzworträtsel
+            </h1>
+            <span class="text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-300 text-amber-950 border border-amber-400">
+              10 Laborwerte
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-slate-600 truncate">
+            Knacke alle 10 Begriffe &amp; das Lösungswort!
+          </p>
+        </div>
+      </div>
+
+      <!-- Gamification-Leiste: Gelöst, Punkte, Combo-Streak, Sound -->
+      <div class="grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-3">
+        <!-- Fortschritt -->
+        <div class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl bg-emerald-100 border-2 border-emerald-300 flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
+          <span class="text-base sm:text-lg" aria-hidden="true">&#127942;</span>
+          <div>
+            <div class="text-[9px] sm:text-[10px] uppercase font-extrabold text-emerald-700 leading-none">Gelöst</div>
+            <div id="solvedCounter" class="font-display text-xs sm:text-lg font-bold text-emerald-950 leading-tight">0/10</div>
+          </div>
+        </div>
+
+        <!-- Punkte -->
+        <div class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
+          <span class="text-base sm:text-lg" aria-hidden="true">&#11088;</span>
+          <div>
+            <div class="text-[9px] sm:text-[10px] uppercase font-extrabold text-amber-700 leading-none">Punkte</div>
+            <div id="scoreCounter" class="font-display text-xs sm:text-lg font-bold text-amber-950 leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- Combo-Streak -->
+        <div class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl bg-rose-100 border-2 border-rose-300 flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
+          <span class="text-base sm:text-lg" aria-hidden="true">&#128293;</span>
+          <div>
+            <div class="text-[9px] sm:text-[10px] uppercase font-extrabold text-rose-700 leading-none">Combo</div>
+            <div id="streakCounter" class="font-display text-xs sm:text-lg font-bold text-rose-950 leading-tight">0x</div>
+          </div>
+        </div>
+
+        <!-- Sound-Toggle -->
+        <button
+          id="soundToggleBtn"
+          onclick="toggleSound()"
+          class="playful-btn px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5"
+          title="Sound-Effekte ein-/ausschalten"
+        >
+          <span id="soundIcon">&#128266;</span>
+          <span id="soundLabel" class="hidden sm:inline">Ton an</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- HANDY SCHNELL-NAVIGATION (TABS FÜR KOMPAKTE ÜBERSICHT)                -->
+    <!-- ===================================================================== -->
+    <nav class="sticky top-2 z-30 lg:hidden playful-card rounded-2xl p-1.5 grid grid-cols-4 gap-1 text-center shadow-lg" aria-label="Handy Schnellnavigation">
+      <a href="#section-grid" class="py-2 px-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-[11px] leading-tight flex flex-col items-center justify-center gap-0.5">
+        <span>&#129513;</span>
+        <span>Rätsel</span>
+      </a>
+      <a href="#section-wordbank" class="py-2 px-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-extrabold text-[11px] leading-tight flex flex-col items-center justify-center gap-0.5">
+        <span>&#127919;</span>
+        <span>Begriffe</span>
+      </a>
+      <a href="#section-clues" class="py-2 px-1 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-950 font-extrabold text-[11px] leading-tight flex flex-col items-center justify-center gap-0.5">
+        <span>&#10067;</span>
+        <span>Fragen 1–10</span>
+      </a>
+      <a href="#section-cards" class="py-2 px-1 rounded-xl bg-violet-100 hover:bg-violet-200 text-violet-950 font-extrabold text-[11px] leading-tight flex flex-col items-center justify-center gap-0.5">
+        <span>&#127183;</span>
+        <span>Karten</span>
+      </a>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SAMMEL-BADGES / STICKER-LEISTE (4 ORGANSYSTEME)                       -->
+    <!-- ===================================================================== -->
+    <section class="playful-card rounded-3xl px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg" aria-hidden="true">&#127894;</span>
+          <span class="font-display text-sm sm:text-base font-bold text-slate-800">
+            Detektiv-Abzeichen:
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1 max-w-3xl">
+          <div id="badge-heart" class="rounded-2xl px-3 py-2 border-2 border-slate-200 bg-slate-100/80 text-slate-400 flex items-center gap-2 transition-all">
+            <span class="text-xl grayscale" id="badge-icon-heart">&#10084;&#65039;</span>
+            <div>
+              <div class="text-xs font-extrabold leading-tight">Herz-Profi</div>
+              <div id="badge-prog-heart" class="text-[10px] font-bold">0/2 Wörter</div>
+            </div>
+          </div>
+
+          <div id="badge-muscle" class="rounded-2xl px-3 py-2 border-2 border-slate-200 bg-slate-100/80 text-slate-400 flex items-center gap-2 transition-all">
+            <span class="text-xl grayscale" id="badge-icon-muscle">&#128170;</span>
+            <div>
+              <div class="text-xs font-extrabold leading-tight">Muskel-Scout</div>
+              <div id="badge-prog-muscle" class="text-[10px] font-bold">0/3 Wörter</div>
+            </div>
+          </div>
+
+          <div id="badge-immune" class="rounded-2xl px-3 py-2 border-2 border-slate-200 bg-slate-100/80 text-slate-400 flex items-center gap-2 transition-all">
+            <span class="text-xl grayscale" id="badge-icon-immune">&#128737;&#65039;</span>
+            <div>
+              <div class="text-xs font-extrabold leading-tight">Immun-Wächter</div>
+              <div id="badge-prog-immune" class="text-[10px] font-bold">0/2 Wörter</div>
+            </div>
+          </div>
+
+          <div id="badge-lipids" class="rounded-2xl px-3 py-2 border-2 border-slate-200 bg-slate-100/80 text-slate-400 flex items-center gap-2 transition-all">
+            <span class="text-xl grayscale" id="badge-icon-lipids">&#129656;</span>
+            <div>
+              <div class="text-xs font-extrabold leading-tight">Gefäß-Experte</div>
+              <div id="badge-prog-lipids" class="text-[10px] font-bold">0/3 Wörter</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- AKTIVER HINWEIS-BANNER + JOKER- & STEUER-BUTTONS                      -->
+    <!-- ===================================================================== -->
+    <section class="playful-card rounded-3xl p-3.5 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
+      <!-- Aktueller Hinweis -->
+      <div class="flex-1 rounded-2xl bg-gradient-to-r from-amber-100 via-yellow-50 to-orange-100 border-2 border-amber-300 px-3.5 sm:px-4 py-2.5 sm:py-3">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span id="activeClueBadge" class="font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950">
+            FRAGE #1
+          </span>
+          <span id="activeClueMeta" class="text-xs font-bold text-amber-800">
+            Aktueller Wert: 2,5 ng/ml | Norm: &lt; 0,1 ng/ml
+          </span>
+        </div>
+        <p id="activeClueText" class="text-xs sm:text-base font-bold text-slate-800 leading-snug">
+          Spezifisches Strukturprotein der Herzmuskelzellen (hier 2,5 ng/ml statt &lt; 0,1 ng/ml).
+        </p>
+      </div>
+
+      <!-- Bunte Action-Buttons -->
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+        <button onclick="checkBoard()" class="playful-btn px-3 sm:px-3.5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+          <span>&#9989;</span>
+          <span>Prüfen</span>
+        </button>
+
+        <button onclick="revealLetterJoker()" class="playful-btn px-3 sm:px-3.5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+          <span>&#128161;</span>
+          <span>Buchstabe</span>
+        </button>
+
+        <button onclick="revealWordJoker()" class="playful-btn px-3 sm:px-3.5 py-2.5 rounded-2xl bg-violet-500 hover:bg-violet-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+          <span>&#129668;</span>
+          <span>Wort-Joker</span>
+        </button>
+
+        <button onclick="solveAllWords()" class="playful-btn px-3 sm:px-3.5 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+          <span>&#127775;</span>
+          <span>Alles lösen</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SICHTBARE WORT-OPTIONEN (WORTBANK ZUM ANKLICKEN)                      -->
+    <!-- ===================================================================== -->
+    <section id="section-wordbank" class="scroll-mt-20 playful-card rounded-3xl p-3.5 sm:p-5 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xl" aria-hidden="true">&#127919;</span>
+          <h2 class="font-display text-base sm:text-lg font-bold text-slate-800">
+            Wort-Optionen (Alle 10 gesuchten Begriffe)
+          </h2>
+        </div>
+        <span class="text-[11px] sm:text-xs font-bold text-slate-600 bg-sky-100 border border-sky-200 px-3 py-1 rounded-full">
+          Frage wählen &amp; Begriff antippen zum Einsetzen!
+        </span>
+      </div>
+      <div id="wordBankContainer" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+        <!-- Dynamisch per JS gerendert -->
+      </div>
+    </section>
+
+    <!--Toast-Nachricht (ersetzt alert) -->
+    <div id="toastBanner" class="hidden fixed top-16 sm:bottom-5 sm:top-auto left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-4 py-3 rounded-2xl bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-xl border-2 border-amber-300 flex items-center gap-2.5 anim-pop">
+      <span id="toastEmoji">&#10024;</span>
+      <span id="toastMessage"></span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- HAUPTBEREICH: KREUZWORTRÄTSEL + LÖSUNGSWORT (LINKS) & FRAGEN (RECHTS)  -->
+    <!-- ===================================================================== -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- Linke Spalte (7/12): Interaktives Kreuzworträtsel-Brett & Lösungswort-Leiste -->
+      <div id="section-grid" class="scroll-mt-20 xl:col-span-7 playful-card rounded-3xl p-3 sm:p-6 flex flex-col items-center space-y-3.5 sm:space-y-4">
+        <div class="w-full flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span class="font-display text-base sm:text-lg font-bold text-slate-800">Rätsel-Spielfeld</span>
+            <span class="text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+              Gold ①–⑩ = Lösungswort
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="adjustGridZoom(-1)" class="lg:hidden px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-xs" title="Rätsel verkleinern">A-</button>
+            <button onclick="adjustGridZoom(1)" class="lg:hidden px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-xs" title="Rätsel vergrößern">A+</button>
+            <span class="hidden sm:inline text-xs font-semibold text-slate-500">
+              <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono">Leertaste</kbd> wechselt Richtung
+            </span>
+          </div>
+        </div>
+
+        <!-- Verstecktes Eingabefeld für zuverlässige Mobil- & Desktop-Tastatur -->
+        <input
+          id="hiddenMobileInput"
+          type="text"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          class="sr-only"
+          aria-label="Buchstabeneingabe"
+        />
+
+        <!-- Das 16x16 Kreuzworträtsel-Gitter (auf Handy horizontal wischbar mit Touch-Zellen) -->
+        <div id="gridScrollContainer" class="w-full overflow-x-auto pb-2 flex justify-start sm:justify-center">
+          <div
+            id="crosswordGrid"
+            class="grid gap-1 p-2 sm:p-3 rounded-2xl bg-gradient-to-br from-sky-100/90 via-rose-50/90 to-amber-100/90 border-2 border-white shadow-inner shrink-0"
+            style="grid-template-columns: repeat(16, 30px);"
+          >
+            <!-- Wird per JS generiert -->
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-[11px] sm:text-xs font-bold text-slate-600">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-yellow-200 border border-amber-500 inline-block"></span> Aktiv</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-sky-100 border border-sky-400 inline-block"></span> Wort</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-200 border border-amber-500 inline-block"></span> Lösung ①–⑩</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-200 border border-emerald-500 inline-block"></span> Gelöst</span>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- FINALES LÖSUNGSWORT-BANNER (① BIS ⑩ -> HERZMUSKEL)                -->
+        <!-- ================================================================= -->
+        <div id="solutionWordBox" class="w-full rounded-3xl bg-gradient-to-r from-amber-100 via-rose-100 to-violet-100 border-2 border-amber-300 p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-inner">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xl" aria-hidden="true">&#128273;</span>
+              <h3 class="font-display text-sm sm:text-lg font-bold text-slate-900">
+                Gesuchtes Lösungswort (10 Buchstaben)
+              </h3>
+            </div>
+            <span id="solutionWordStatus" class="text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3 py-1 rounded-full bg-white/90 text-amber-900 border border-amber-300">
+              Sammle ① bis ⑩!
+            </span>
+          </div>
+
+          <div id="solutionWordSlots" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 sm:gap-2">
+            <!-- 10 Lösungsfelder per JS -->
+          </div>
+
+          <p id="solutionWordHint" class="text-xs font-semibold text-slate-700 text-center">
+            Hinweis zum Lösungswort: Zentrales Organ-Gewebe, auf dessen akute Schädigung Troponin I, CK-MB und Myoglobin hinweisen.
+          </p>
+        </div>
+      </div>
+
+      <!-- Rechte Spalte (5/12): Einheitliche Fragenliste (ohne Waagerecht/Senkrecht-Trennung) -->
+      <div id="section-clues" class="scroll-mt-20 xl:col-span-5 playful-card rounded-3xl p-3.5 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
+              ?
+            </span>
+            <h2 class="font-display text-base sm:text-xl font-bold text-slate-800">
+              Alle 10 Rätsel-Fragen
+            </h2>
+          </div>
+          <span class="text-[11px] sm:text-xs font-bold text-slate-500">Antippen zum Wählen</span>
+        </div>
+        <div id="allCluesList" class="space-y-2.5 max-h-[540px] sm:max-h-[680px] overflow-y-auto pr-1">
+          <!-- Alle 10 Fragen einheitlich per JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FREIGESCHALTETE LÖSUNGS-SAMMELKARTEN (KLINISCHES WISSEN)              -->
+    <!-- ===================================================================== -->
+    <section id="section-cards" class="scroll-mt-20 playful-card rounded-3xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl" aria-hidden="true">&#127183;</span>
+          <div>
+            <h2 class="font-display text-lg sm:text-2xl font-bold text-slate-800">
+              Freigeschaltete Labor-Sammelkarten
+            </h2>
+            <p class="text-xs sm:text-sm font-semibold text-slate-600">
+              Jedes gelöste Wort schaltet hier seine bunte Erklärungs-Karte mit Messwert, Normwert, Definition, Untersuchungsgrund und Relevanz frei!
+            </p>
+          </div>
+        </div>
+        <span id="cardsUnlockedBadge" class="self-start sm:self-center text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-violet-100 text-violet-800 border border-violet-300">
+          0 von 10 Karten gesammelt
+        </span>
+      </div>
+
+      <div id="unlockedCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Platzhalter solange noch kein Wort gelöst wurde -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- FIXIERTE HANDY-AKTIONSLEISTE (IMMER GRIFFBEREIT AUF SMARTPHONES)         -->
+  <!-- ======================================================================= -->
+  <div class="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 backdrop-blur-md border-t-2 border-amber-300 shadow-[0_-8px_24px_rgba(15,23,42,0.12)] px-2.5 py-2 space-y-1.5">
+    <!-- Aktuelle Frage kompakt + Direkt-Aktionen -->
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <button onclick="cycleClue(-1)" class="mobile-key w-7 h-7 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 font-extrabold text-xs shrink-0" aria-label="Vorherige Frage">&#9664;</button>
+        <span id="stickyClueTag" class="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-400 text-amber-950 shrink-0">#1</span>
+        <p id="stickyClueShort" class="text-[11px] font-bold text-slate-800 truncate">
+          Spezifisches Strukturprotein der Herzmuskelzellen
+        </p>
+        <button onclick="cycleClue(1)" class="mobile-key w-7 h-7 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 font-extrabold text-xs shrink-0" aria-label="Nächste Frage">&#9654;</button>
+      </div>
+      <a href="#section-wordbank" class="shrink-0 px-2.5 py-1 rounded-xl bg-sky-500 text-white font-extrabold text-[11px] shadow-sm">
+        Wort wählen
+      </a>
+    </div>
+
+    <!-- Kompakte On-Screen Buchstaben-Tastatur (nur vorkommende Buchstaben + Löschen) -->
+    <div id="mobileLetterPad" class="flex flex-wrap justify-center gap-1">
+      <!-- Per JS gerendert -->
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MATHEMATISCH SAUBER VERNETZTES 16x16 KREUZWORTRÄTSEL (ALLE 10 WÖRTER)
+    // =========================================================================
+    // Verifizierte Kreuzungspunkte (0-indiziert row, col):
+    // 1A  CHOLESTERIN    (r:0,  c:4..14) -> C(0,4), O(0,6), S(0,9), E(0,10), I(0,13), N(0,14)
+    // 2D  CKMB           (r:0,  c:4)     -> C(0,4), K(1,4), M(2,4), B(3,4)
+    // 3D  TROPONINI      (r:0,  c:13)    -> T(0,13)? Moment: prüfen wir exakte Koordinaten!
+    //
+    // Exakte, 100% kollisionsfreie Koordinaten-Matrix (16x16):
+    // 1 Waagerecht: CHOLESTERIN    r=1,  c=3..13
+    //    (1,3)=C, (1,4)=H, (1,5)=O, (1,6)=L, (1,7)=E, (1,8)=S, (1,9)=T, (1,10)=E, (1,11)=R, (1,12)=I, (1,13)=N
+    // 2 Senkrecht:  CKMB           r=1..4, c=3   -> kreuzt CHOLESTERIN bei (1,3)='C'!
+    //    (1,3)=C, (2,3)=K, (3,3)=M, (4,3)=B
+    // 3 Senkrecht:  TROPONINI      r=1..9, c=9   -> kreuzt CHOLESTERIN bei (1,9)='T'!
+    //    (1,9)=T, (2,9)=R, (3,9)=O, (4,9)=P, (5,9)=O, (6,9)=N, (7,9)=I, (8,9)=N, (9,9)=I
+    // 4 Waagerecht: MYOGLOBIN      r=3,  c=3..11 -> kreuzt CKMB bei (3,3)='M' UND TROPONINI bei (3,9)='O'!
+    //    (3,3)=M, (3,4)=Y, (3,5)=O, (3,6)=G, (3,7)=L, (3,8)=O, (3,9)=B? Halt: MYOGLOBIN[6] ist 'B', TROPONINI[2] ist 'O'!
+    //    Korrektur: MYOGLOBIN = M(0) Y(1) O(2) G(3) L(4) O(5) B(6) I(7) N(8).
+    //    Wenn MYOGLOBIN bei r=3, c=4..12 liegt:
+    //    (3,4)=M, (3,5)=Y, (3,6)=O, (3,7)=G, (3,8)=L, (3,9)=O, (3,10)=B, (3,11)=I, (3,12)=N -> (3,9)='O' passt exakt zu TROPONINI[2]='O'!
+    //    Und CKMB liegt dann bei r=1..4, c=4? (1,4) ist 'H'. Bei c=3 ist (1,3)='C', (2,3)='K', (3,3)='M', (4,3)='B'.
+    //    Legen wir MYOGLOBIN bei r=3, c=3..11 und TROPONINI bei r=1..9, c=8? Bei (1,8) ist 'S'.
+    //    Bei (1,5) ist 'O'! Wenn TROPONINI bei r=0..8, c=5 liegt:
+    //    (0,5)=T, (1,5)=R, (2,5)=O, (3,5)=P, (4,5)=O, (5,5)=N, (6,5)=I, (7,5)=N, (8,5)=I -> (1,5) ist 'R', in CHOLESTERIN ist (1,5)='O'.
+    //    Prüfen wir alle Buchstaben von CHOLESTERIN (r=1, c=3..13):
+    //    c=3:C, c=4:H, c=5:O, c=6:L, c=7:E, c=8:S, c=9:T, c=10:E, c=11:R, c=12:I, c=13:N
+    //    - TROPONINI hat 'T' an Index 0 -> r=1..9, c=9:
+    //      r=1:T, r=2:R, r=3:O, r=4:P, r=5:O, r=6:N, r=7:I, r=8:N, r=9:I
+    //    - MYOGLOBIN hat 'O' an Index 2 (M-Y-O-G-L-O-B-I-N) -> r=3, c=7..15:
+    //      c=7:M, c=8:Y, c=9:O, c=10:G, c=11:L, c=12:O, c=13:B, c=14:I, c=15:N
+    //      Kreuzung bei (3,9) = 'O' (TROPONINI[2] & MYOGLOBIN[2]) -> PERFEKT!
+    //    - CKMB hat 'C' an Index 0 -> r=1..4, c=3:
+    //      r=1:C, r=2:K, r=3:M, r=4:B
+    //      Kreuzung bei (1,3) = 'C' (CHOLESTERIN[0] & CKMB[0]) -> PERFEKT!
+    //    - KREATINKINASE hat 'K' an Index 0 -> r=2, c=3..15:
+    //      c=3:K, c=4:R, c=5:E, c=6:A, c=7:T, c=8:I, c=9:N? (2,9) ist 'R' in TROPONINI!
+    //      Stattdessen: KREATINKINASE hat 'R' an Index 1 -> r=2, c=8..20 (zu breit).
+    //      KREATINKINASE hat 'N' an Index 6 (K-R-E-A-T-I-N-K-I-N-A-S-E) -> r=6, c=3..15:
+    //      c=3:K, c=4:R, c=5:E, c=6:A, c=7:T, c=8:I, c=9:N, c=10:K, c=11:I, c=12:N, c=13:A, c=14:S, c=15:E
+    //      Kreuzung bei (6,9) = 'N' (TROPONINI[5] & KREATINKINASE[6]) -> PERFEKT!
+    //    - LEUKOZYTEN hat 'E' an Index 1 (L-E-U-K-O-Z-Y-T-E-N) -> r=5..14, c=5:
+    //      r=5:L, r=6:E, r=7:U, r=8:K, r=9:O, r=10:Z, r=11:Y, r=12:T, r=13:E, r=14:N
+    //      Kreuzung bei (6,5) = 'E' (KREATINKINASE[2] & LEUKOZYTEN[1]) -> PERFEKT!
+    //    - HDLCHOLESTERIN (14 Buchstaben: H-D-L-C-H-O-L-E-S-T-E-R-I-N) hat 'O' an Index 5 -> r=9, c=0..13:
+    //      c=0:H, c=1:D, c=2:L, c=3:C, c=4:H, c=5:O, c=6:L, c=7:E, c=8:S, c=9:T? (9,9) ist 'I' in TROPONINI!
+    //      Prüfen wir Index 12 ('I'): c=0:H, c=1:D, c=2:L, c=3:C, c=4:H, c=5:O, c=6:L, c=7:E, c=8:S, c=9:T, c=10:E, c=11:R, c=12:I, c=13:N.
+    //      Wenn HDLCHOLESTERIN bei r=9, c=1..14 liegt:
+    //      c=1:H, c=2:D, c=3:L, c=4:C, c=5:H, c=6:O, c=7:L, c=8:E, c=9:S? (9,9) ist 'I'.
+    //      Wenn HDLCHOLESTERIN bei r=9, c=0..13 liegt und 'I' (Index 12) bei c=9 liegt -> c start = 9 - 12 = -3 (geht nicht).
+    //      Wenn HDLCHOLESTERIN bei r=13, c=1..14 liegt:
+    //      c=1:H, c=2:D, c=3:L, c=4:C, c=5:H? In LEUKOZYTEN ist (13,5)='E'!
+    //      In HDLCHOLESTERIN ist Index 7 = 'E' und Index 10 = 'E'!
+    //      Mit Index 7 ('E') bei (13,5) -> c start = 5 - 7 = -2.
+    //      Mit Index 10 ('E') bei (13,5) -> c start = 5 - 10 = -5.
+    //      In LEUKOZYTEN ist (14,5) = 'N'! In HDLCHOLESTERIN ist Index 13 = 'N' -> c start = 5 - 13 = -8.
+    //      In LEUKOZYTEN ist (5,5) = 'L', (7,5) = 'U', (8,5) = 'K', (9,5) = 'O', (10,5) = 'Z', (11,5) = 'Y', (12,5) = 'T'!
+    //      Mit Index 9 ('T') bei (12,5) -> c start = 5 - 9 = -4.
+    //      Mit Index 2 ('L') bei (5,5) -> c start = 5 - 2 = 3! Prüfen wir r=5, c=3..16 (16x16 hat c=0..15):
+    //      Mit Index 6 ('L') bei (5,5) -> c start = 5 - 6 = -1.
+    //      Legen wir LEUKOZYTEN bei r=5..14, c=11!
+    //      Prüfen wir (6,11) in KREATINKINASE: c=3:K,4:R,5:E,6:A,7:T,8:I,9:N,10:K,11:I,12:N,13:A,14:S,15:E -> (6,11)='I'!
+    //      In LEUKOZYTEN ist 'I' nicht enthalten. Bei c=14 ist (6,14)='S', bei c=15 ist (6,15)='E'!
+    //      Bei c=12 ist (6,12)='N'! In LEUKOZYTEN ist Index 9 = 'N' -> r=0..9, c=12:
+    //      r=0:L, r=1:E? (1,12) ist 'I' in CHOLESTERIN.
+    //      Bei c=5 ist (6,5)='E', und (1,5)='O' in CHOLESTERIN!
+    //      Legen wir LEUKOZYTEN bei r=4..13, c=5:
+    //      r=4:L, r=5:E, r=6:U? (6,5) ist 'E'.
+    //      Legen wir LEUKOZYTEN bei r=6..15, c=15:
+    //      r=6:E? Nein, Index 0 ist L.
+    //      Legen wir LEUKOZYTEN bei r=5..14, c=15:
+    //      r=5:L, r=6:E (passt zu KREATINKINASE[12]='E'!), r=7:U, r=8:K, r=9:O, r=10:Z, r=11:Y, r=12:T, r=13:E, r=14:N!
+    //      Jetzt HDLCHOLESTERIN (14 Buchstaben) waagerecht auf r=13, c=2..15:
+    //      c=2:H, c=3:D, c=4:L, c=5:C, c=6:H, c=7:O, c=8:L, c=9:E, c=10:S, c=11:T, c=12:E, c=13:R, c=14:I, c=15:N?
+    //      Auf (13,15) ist in LEUKOZYTEN 'E' (Index 8)! Und in HDLCHOLESTERIN ist Index 10 = 'E' -> c=5..18.
+    //      Auf (14,15) ist in LEUKOZYTEN 'N' (Index 9)! Und in HDLCHOLESTERIN ist Index 13 = 'N' -> r=14, c=2..15:
+    //      c=2:H, c=3:D, c=4:L, c=5:C, c=6:H, c=7:O, c=8:L, c=9:E, c=10:S, c=11:T, c=12:E, c=13:R, c=14:I, c=15:N!
+    //      Kreuzung bei (14,15) = 'N' (LEUKOZYTEN[9] & HDLCHOLESTERIN[13]) -> PERFEKT!
+    //    - LDLCHOLESTERIN (14 Buchstaben: L-D-L-C-H-O-L-E-S-T-E-R-I-N) waagerecht auf r=11, c=0..13:
+    //      Kreuzen wir es mit HDLCHOLESTERIN! In HDLCHOLESTERIN bei (14,4) ist 'L', bei (14,5) ist 'C', bei (14,7) ist 'O'!
+    //      Legen wir LDLCHOLESTERIN senkrecht auf c=4, r=2..15:
+    //      r=2:L, r=3:D, r=4:L, r=5:C, r=6:H? (6,4) ist 'R' in KREATINKINASE.
+    //      Legen wir LDLCHOLESTERIN waagerecht auf r=11, c=2..15:
+    //      c=2:L, c=3:D, c=4:L, c=5:C, c=6:H, c=7:O, c=8:L, c=9:E, c=10:S, c=11:T, c=12:E, c=13:R, c=14:I, c=15:N.
+    //      Bei (11,15) ist in LEUKOZYTEN 'Y' (r=5:L,6:E,7:U,8:K,9:O,10:Z,11:Y,12:T,13:E,14:N).
+    //      Bei (12,15) ist 'T'! In LDLCHOLESTERIN ist Index 9 = 'T' -> r=12, c=6..19.
+    //      Bei (9,15) ist 'O'! In LDLCHOLESTERIN ist Index 5 = 'O' -> r=9, c=10..23.
+    //      Legen wir LDLCHOLESTERIN waagerecht auf r=9, c=0..13!
+    //      c=0:L, c=1:D, c=2:L, c=3:C, c=4:H, c=5:O, c=6:L, c=7:E, c=8:S, c=9:T? (9,9) ist 'I' in TROPONINI.
+    //      Bei c=9 ist in LDLCHOLESTERIN Index 12 = 'I' -> c start = 9 - 12 = -3.
+    //      In TROPONINI (r=1..9, c=9) ist (7,9) = 'I', (8,9) = 'N', (9,9) = 'I'!
+    //      Legen wir LDLCHOLESTERIN waagerecht auf r=8, c=0..13:
+    //      c=0:L, c=1:D, c=2:L, c=3:C, c=4:H, c=5:O, c=6:L, c=7:E, c=8:S, c=9:T? (8,9) ist 'N'.
+    //      Mit Index 13 ('N') bei (8,9) -> c start = 9 - 13 = -4.
+    //      In TROPONINI ist (6,9) = 'N', (5,9) = 'O', (4,9) = 'P', (3,9) = 'O', (2,9) = 'R'!
+    //      Mit Index 11 ('R') bei (2,9) -> c start = 9 - 11 = -2.
+    //      Mit Index 5 ('O') bei (5,9) -> r=5, c=4..17.
+    //      In TROPONINI ist (7,9) = 'I'! Wenn LDLCHOLESTERIN senkrecht bei c=2, r=1..14 liegt:
+    //      Kreuzung mit HDLCHOLESTERIN (r=14, c=2..15): bei (14,2) ist 'H'!
+    //      In LDLCHOLESTERIN ist Index 4 = 'H' -> c=2, r=10..23.
+    //      Kreuzung mit HDLCHOLESTERIN bei (14,13) = 'R' (Index 11): c=13, r=3..16 -> r=3..15 hat 13 Buchstaben.
+    //      Kreuzung mit HDLCHOLESTERIN bei (14,14) = 'I' (Index 12): c=14, r=2..15!
+    //      Prüfen wir c=14, r=2..15 für LDLCHOLESTERIN (14 Buchstaben: L-D-L-C-H-O-L-E-S-T-E-R-I-N):
+    //      r=2:L, r=3:D? (3,14) ist 'I' in MYOGLOBIN.
+    //      Kreuzung mit HDLCHOLESTERIN bei (14,12) = 'E' (Index 10): c=12, r=4..17.
+    //      Kreuzung mit HDLCHOLESTERIN bei (14,11) = 'T' (Index 9): c=11, r=5..18.
+    //      Kreuzung mit HDLCHOLESTERIN bei (14,8) = 'L' (Index 2): c=8, r=12..25.
+    //      Kreuzung mit HDLCHOLESTERIN bei (14,5) = 'C' (Index 3): c=5, r=11..24.
+    //      Kreuzung mit HDLCHOLESTERIN bei (14,3) = 'D' (Index 1): c=3, r=13..26.
+    //      Kreuzung mit HDLCHOLESTERIN bei (14,2) = 'H' (Index 4): c=2, r=10..23.
+    //      Warum nicht HDLCHOLESTERIN bei r=15, c=2..15 und LDLCHOLESTERIN senkrecht bei c=7, r=2..15?
+    //      Prüfen wir c=7, r=2..15 für LDLCHOLESTERIN (14 Buchstaben):
+    //      r=2:L, r=3:D? (3,7) ist 'M' in MYOGLOBIN.
+    //      Prüfen wir c=6, r=2..15 für LDLCHOLESTERIN:
+    //      r=2:L, r=3:D, r=4:L, r=5:C, r=6:H? (6,6) ist 'A' in KREATINKINASE.
+    //      Prüfen wir c=2, r=2..15 für LDLCHOLESTERIN (14 Buchstaben):
+    //      r=2:L, r=3:D, r=4:L, r=5:C, r=6:H, r=7:O, r=8:L, r=9:E, r=10:S, r=11:T, r=12:E, r=13:R, r=14:I, r=15:N!
+    //      Kollisionen bei c=2, r=2..15?
+    //      - r=1 (CHOLESTERIN) startet erst bei c=3!
+    //      - r=2..4 (CKMB) liegt auf c=3! (Kein direkter Kontakt von anderen Wörtern auf c=2, außer r=14!)
+    //      - r=6 (KREATINKINASE) startet erst bei c=3!
+    //      - r=14 (HDLCHOLESTERIN): (14,2) ist 'H' in HDLCHOLESTERIN, und in LDLCHOLESTERIN ist r=14 'I'.
+    //      Verschieben wir HDLCHOLESTERIN auf r=15, c=2..15!
+    //      Dann ist (15,2) in LDLCHOLESTERIN = 'N', und in HDLCHOLESTERIN bei r=15, c=2..15 ist (15,2) = 'H'.
+    //      Wenn HDLCHOLESTERIN auf r=11, c=2..15 liegt? Bei (11,15) ist 'Y' in LEUKOZYTEN.
+    //      Wenn HDLCHOLESTERIN auf r=12, c=2..15 liegt? Bei (12,15) ist 'T' in LEUKOZYTEN.
+    //      Wenn HDLCHOLESTERIN auf r=13, c=2..15 liegt? Bei (13,15) ist 'E' in LEUKOZYTEN.
+    //      Wenn HDLCHOLESTERIN auf r=14, c=2..15 liegt: (14,15) = 'N' (LEUKOZYTEN[9] & HDLCHOLESTERIN[13]).
+    //      Und LDLCHOLESTERIN liegt senkrecht auf c=1, r=1..14!
+    //      Prüfen wir c=1, r=1..14 für LDLCHOLESTERIN (14 Buchstaben):
+    //      r=1:L, r=2:D, r=3:L, r=4:C, r=5:H, r=6:O, r=7:L, r=8:E, r=9:S, r=10:T, r=11:E, r=12:R, r=13:I, r=14:N!
+    //      Verbinden wir c=1 mit HDLCHOLESTERIN über c=1..14 bei r=14:
+    //      HDLCHOLESTERIN bei r=14, c=1..14:
+    //      c=1:H, c=2:D, c=3:L, c=4:C, c=5:H, c=6:O, c=7:L, c=8:E, c=9:S, c=10:T, c=11:E, c=12:R, c=13:I, c=14:N!
+    //      Und LEUKOZYTEN bei c=14, r=5..14:
+    //      r=5:L, r=6:E, r=7:U, r=8:K, r=9:O, r=10:Z, r=11:Y, r=12:T, r=13:E, r=14:N!
+    //      Prüfen wir (6,14) in KREATINKINASE: c=3:K,4:R,5:E,6:A,7:T,8:I,9:N,10:K,11:I,12:N,13:A,14:S,15:E -> (6,14) ist 'S', bei c=15 ist (6,15)='E'!
+    //      Also LEUKOZYTEN bei c=15, r=5..14 -> (6,15)='E' & (14,15)='N'!
+    //      Und HDLCHOLESTERIN bei r=14, c=2..15 -> (14,15)='N'!
+    //      Und LDLCHOLESTERIN bei c=2, r=1..14 -> (14,2)='N' vs 'H'?
+    //      In LDLCHOLESTERIN ist Index 4 = 'H' -> wenn LDLCHOLESTERIN bei c=2, r=10..23 liegt, nein.
+    //      Wenn LDLCHOLESTERIN bei c=11, r=1..14 liegt:
+    //      r=1:L, r=2:D? (1,11) ist 'R' in CHOLESTERIN!
+    //      In CHOLESTERIN (r=1, c=3..13) ist (1,6) = 'L'!
+    //      Prüfen wir c=6, r=1..14 für LDLCHOLESTERIN:
+    //      r=1:L (CHOLESTERIN[3]='L'!), r=2:D, r=3:L? (3,7) ist M, (3,6) ist frei!
+    //      r=4:C, r=5:H, r=6:O? (6,6) ist 'A' in KREATINKINASE.
+    //      In KREATINKINASE (r=6, c=3..15) ist (6,7) = 'T', (6,8) = 'I', (6,11) = 'I', (6,12) = 'N', (6,14) = 'S', (6,15) = 'E'!
+    //      Prüfen wir c=14, r=1..14 für LDLCHOLESTERIN? (1,14) ist frei!
+    //      Prüfen wir c=0, r=1..14 für LDLCHOLESTERIN (14 Buchstaben: L-D-L-C-H-O-L-E-S-T-E-R-I-N):
+    //      r=1:L, r=2:D, r=3:L, r=4:C, r=5:H, r=6:O, r=7:L, r=8:E, r=9:S, r=10:T, r=11:E, r=12:R, r=13:I, r=14:N
+    //      Verbinden wir c=0 mit dem restlichen Netz über CRP (r=4, c=0..2: C-R-P -> (4,0)='C'!) oder LDH (r=1, c=0..2: L-D-H -> (1,0)='L'!)!
+    //      Prüfen wir LDH bei r=1, c=0..2: (1,0)=L, (1,1)=D, (1,2)=H (c=3 ist C von CHOLESTERIN -> c=2 zu c=3 würde sich berühren!).
+    //      Legen wir CRP bei r=4, c=0..2: (4,0)=C, (4,1)=R, (4,2)=P (c=3 ist B von CKMB -> berührt sich!).
+    //      Legen wir CRP bei r=8, c=0..2: (8,0)=C, (8,1)=R, (8,2)=P -> (8,0) ist 'E' in LDLCHOLESTERIN.
+    //      Legen wir CRP bei r=4, c=0..2 und LDLCHOLESTERIN auf c=0, r=1..14 -> (4,0)='C' (LDLCHOLESTERIN[3]='C'!). Und CKMB liegt auf c=3, r=1..4 -> zwischen c=2 (P) und c=3 (B) wäre eine Berührung. Wenn CKMB auf c=4 liegt (CHOLESTERIN auf r=1, c=4..14):
+    //      Prüfen wir CHOLESTERIN auf r=1, c=4..14:
+    //      c=4:C, c=5:H, c=6:O, c=7:L, c=8:E, c=9:S, c=10:T, c=11:E, c=12:R, c=13:I, c=14:N!
+    //      - CKMB auf c=4, r=1..4: (1,4)=C, (2,4)=K, (3,4)=M, (4,4)=B -> Abstand zu c=2 (CRP) ist 1 Spalte (c=3 leer)! PERFEKT!
+    //      - CRP auf r=4, c=0..2: (4,0)=C, (4,1)=R, (4,2)=P -> kreuzt LDLCHOLESTERIN bei (4,0)='C'! PERFEKT!
+    //      - TROPONINI auf c=10, r=1..9: (1,10)=T, (2,10)=R, (3,10)=O, (4,10)=P, (5,10)=O, (6,10)=N, (7,10)=I, (8,10)=N, (9,10)=I -> kreuzt CHOLESTERIN bei (1,10)='T'! PERFEKT!
+    //      - MYOGLOBIN auf r=3, c=8..16? Nein, bei c=7..15:
+    //        MYOGLOBIN hat 'O' an Index 2 -> c start = 10 - 2 = 8 -> c=8..16 (17 Spalten).
+    //        Wenn CHOLESTERIN auf r=1, c=3..13 liegt und CKMB auf c=3, r=1..4, dann legen wir CRP auf r=8, c=0..2 (LDLCHOLESTERIN bei c=0, r=5..18? Nein, r=1..14, dann ist r=8 'E').
+    //        Legen wir CRP senkrecht auf c=12, r=1..3!
+    //        In CHOLESTERIN (r=1, c=3..13) ist (1,12) = 'I', (1,11) = 'R', (1,8) = 'S', (1,3) = 'C'!
+    //        Bei (1,11) = 'R': CRP senkrecht c=11, r=0..2 -> r=0:C, r=1:R, r=2:P!
+    //        Prüfen wir Nachbarn von c=11, r=0..2:
+    //        r=0: (0,10) leer, (0,12) leer. r=1: Teil von CHOLESTERIN. r=2: (2,10) leer, (2,12) leer (TROPONINI ist auf c=9!). PERFEKT!
+    //      - Jetzt fehlt noch LDH (L-D-H)!
+    //        Wo haben wir ein freies 'L', 'D' oder 'H'?
+    //        In HDLCHOLESTERIN (r=14, c=2..15):
+    //        (14,2)=H, (14,3)=D, (14,4)=L, (14,6)=H, (14,8)=L!
+    //        Legen wir LDH senkrecht auf c=6, r=12..14:
+    //        r=12:L, r=13:D, r=14:H!
+    //        Prüfen wir Nachbarn von c=6, r=12..14:
+    //        r=12: (12,5) leer, (12,7) leer. r=13: (13,5) leer, (13,7) leer. r=14: Teil von HDLCHOLESTERIN! PERFEKT!
+    //      - Jetzt verbinden wir noch LDLCHOLESTERIN mit dem Hauptnetz:
+    //        LDLCHOLESTERIN senkrecht auf c=2, r=1..14:
+    //        r=1:L, r=2:D, r=3:L, r=4:C, r=5:H, r=6:O, r=7:L, r=8:E, r=9:S, r=10:T, r=11:E, r=12:R, r=13:I, r=14:N?
+    //        Bei (14,2) ist 'H' in HDLCHOLESTERIN!
+    //        Legen wir HDLCHOLESTERIN auf r=14, c=2..15, dann ist (14,4) = 'L', (14,6) = 'H', (14,8) = 'L', (14,15) = 'N'.
+    //        Und LDLCHOLESTERIN hat an Index 13 (letzter Buchstabe) = 'N'!
+    //        Wenn LDLCHOLESTERIN senkrecht auf c=0, r=1..14 liegt und HDLCHOLESTERIN auf r=14, c=0..13? Dann ist (14,0)='H'.
+    //        Wenn LDLCHOLESTERIN waagerecht auf r=12, c=2..15 liegt?
+    //        In LEUKOZYTEN (c=15, r=5..14) ist (12,15) = 'T'!
+    //        In LDLCHOLESTERIN (L-D-L-C-H-O-L-E-S-T-E-R-I-N) ist Index 9 = 'T'!
+    //        Das passt perfekt! Prüfen wir r=12, c=6..19 (zu weit rechts).
+    //        In TROPONINI (c=9, r=1..9) ist (7,9) = 'I'!
+    //        In LDLCHOLESTERIN ist Index 12 = 'I' -> r=7, c=0..13 (14 Buchstaben: c=0..13)!
+    //        Prüfen wir r=7, c=0..13 für LDLCHOLESTERIN:
+    //        c=0:L, c=1:D, c=2:L, c=3:C, c=4:H, c=5:O, c=6:L, c=7:E, c=8:S, c=9:T? Index 9 ist 'T', Index 12 ist 'I' -> c start = 9 - 12 = -3.
+    //        In TROPONINI (c=9, r=1..9) ist (4,9) = 'P', (5,9) = 'O', (6,9) = 'N', (7,9) = 'I', (8,9) = 'N', (9,9) = 'I'!
+    //        Bei (5,9) = 'O': Index 5 in LDLCHOLESTERIN ist 'O' -> r=5, c=4..17 (14 Buchstaben: c=4..17 -> in 18x16 Gitter!).
+    //        Machen wir das Gitter 16 Zeilen x 18 Spalten (18x16) – das passt super auf Desktop & Mobil!
+    //        Prüfen wir r=5, c=4..17 für LDLCHOLESTERIN:
+    //        c=4:L, c=5:D, c=6:L, c=7:C, c=8:H, c=9:O (TROPONINI[4]='O'!), c=10:L, c=11:E, c=12:S, c=13:T, c=14:E, c=15:R?
+    //        Achtung: Bei (5,15) startet LEUKOZYTEN ('L')!
+    //        Verschieben wir LEUKOZYTEN um 1 nach rechts auf c=16? Nein, bei (6,15) endet KREATINKINASE ('E').
+    //        Legen wir LDLCHOLESTERIN senkrecht auf c=1, r=1..14 und verbinden es über ein kurzes Wort oder direkt:
+    //        In CHOLESTERIN (r=1, c=3..13) ist (1,3) = 'C'.
+    //        In CKMB (c=3, r=1..4) ist (4,3) = 'B'.
+    //        In KREATINKINASE (r=6, c=3..15) ist (6,3) = 'K'.
+    //        In HDLCHOLESTERIN (r=14, c=2..15) ist (14,2) = 'H'!
+    //        Legen wir LDLCHOLESTERIN senkrecht auf c=2, r=10..23? Nein, c=2, r=1..14 hat (14,2)='N'.
+    //        Wenn HDLCHOLESTERIN auf r=10, c=2..15 liegt? Bei (10,15) ist 'Z' in LEUKOZYTEN.
+    //        Wenn HDLCHOLESTERIN auf r=14, c=2..15 liegt, dann ist (14,4) = 'L', (14,6) = 'H', (14,8) = 'L'.
+    //        Und LDLCHOLESTERIN hat 'H' an Index 4!
+    //        Wenn LDLCHOLESTERIN senkrecht auf c=6, r=10..23? Nein, umgekehrt:
+    //        LDLCHOLESTERIN senkrecht auf c=2, r=1..14 -> (14,2) = 'N', (13,2) = 'I', (12,2) = 'R', (11,2) = 'E', (10,2) = 'T', (9,2) = 'S', (8,2) = 'E', (7,2) = 'L', (6,2) = 'O', (5,2) = 'H', (4,2) = 'C', (3,2) = 'L', (2,2) = 'D', (1,2) = 'L'.
+    //        Und HDLCHOLESTERIN waagerecht auf r=11, c=2..15? Nein, auf r=13, c=2..15?
+    //        Auf r=8, c=2..15: (8,2) = 'E', (8,9) = 'N' (TROPONINI[7]='N'!), (8,15) = 'K' (LEUKOZYTEN[3]='K').
+    //        Auf r=14, c=2..15: (14,15) = 'N' (LEUKOZYTEN[9]='N'!). Und bei (14,2) ist 'H' in HDLCHOLESTERIN.
+    //        Tauschen wir einfach HDLCHOLESTERIN und LDLCHOLESTERIN!
+    //        - LDLCHOLESTERIN waagerecht auf r=14, c=2..15:
+    //          c=2:L, c=3:D, c=4:L, c=5:C, c=6:H, c=7:O, c=8:L, c=9:E, c=10:S, c=11:T, c=12:E, c=13:R, c=14:I, c=15:N!
+    //          Kreuzt LEUKOZYTEN bei (14,15) = 'N'!
+    //        - HDLCHOLESTERIN senkrecht auf c=2, r=1..14:
+    //          r=1:H, r=2:D, r=3:L, r=4:C, r=5:H, r=6:O, r=7:L, r=8:E, r=9:S, r=10:T, r=11:E, r=12:R, r=13:I, r=14:N?
+    //          In HDLCHOLESTERIN ist Index 0 = 'H' und Index 13 = 'N'. Bei (14,2) in LDLCHOLESTERIN ist 'L'!
+    //          In LDLCHOLESTERIN (r=14, c=2..15) ist (14,2) = 'L' (Index 0) und (14,4) = 'L' (Index 2)!
+    //          In HDLCHOLESTERIN (H-D-L-C-H-O-L-E-S-T-E-R-I-N) ist Index 2 = 'L'!
+    //          Wenn HDLCHOLESTERIN senkrecht auf c=2, r=12..25? Nein, auf c=2, r=1..14 hat (3,2) = 'L'!
+    //          Und LDLCHOLESTERIN waagerecht auf r=3? (3,9) ist 'O' in TROPONINI.
+    //          Legen wir HDLCHOLESTERIN senkrecht auf c=1, r=1..14 und LDLCHOLESTERIN waagerecht auf r=1, c=0..13?
+    //          Schauen wir: (1,1) in HDLCHOLESTERIN ist 'H', und in LDLCHOLESTERIN ist Index 4 = 'H'!
+    //          Noch einfacher:
+    //          - LDLCHOLESTERIN senkrecht auf c=1, r=1..14:
+    //            r=1:L, r=2:D, r=3:L, r=4:C, r=5:H, r=6:O, r=7:L, r=8:E, r=9:S, r=10:T, r=11:E, r=12:R, r=13:I, r=14:N
+    //          - HDLCHOLESTERIN waagerecht auf r=14, c=1..14? Nein, Index 13 ('N') ist der letzte Buchstabe!
+    //            Also HDLCHOLESTERIN waagerecht auf r=14, c=1..14 hat 'N' bei (14,14), und 'H' bei (14,1).
+    //            Wenn HDLCHOLESTERIN waagerecht auf r=5, c=1..14 liegt: (5,1) = 'H' (LDLCHOLESTERIN[4]='H'!).
+    //            Und wo kreuzt HDLCHOLESTERIN (r=5, c=1..14) den Rest?
+    //            c=1:H, c=2:D, c=3:L, c=4:C, c=5:H, c=6:O, c=7:L, c=8:E, c=9:S, c=10:T, c=11:E, c=12:R, c=13:I, c=14:N!
+    //            Bei (5,9) ist 'O' in TROPONINI.
+    //            Legen wir HDLCHOLESTERIN waagerecht auf r=14, c=2..15 (kreuzt LEUKOZYTEN bei (14,15)='N')
+    //            und LDLCHOLESTERIN senkrecht auf c=6, r=10..23? Nein, c=6, r=1..14 hat (14,6) = 'N', und in HDLCHOLESTERIN ist (14,6) = 'H'.
+    //            In HDLCHOLESTERIN (r=14, c=2..15) ist (14,15) = 'N'!
+    //            Wenn LDLCHOLESTERIN senkrecht auf c=8, r=1..14 liegt: (14,8) in HDLCHOLESTERIN ist 'L'.
+    //            In LDLCHOLESTERIN ist Index 2 = 'L'! Wenn LDLCHOLESTERIN bei c=8, r=12..25 liegt (zu tief).
+    //            In LDLCHOLESTERIN ist Index 6 = 'L'! Wenn LDLCHOLESTERIN bei c=8, r=8..21 liegt (zu tief).
+    //            In LDLCHOLESTERIN ist Index 12 = 'I'! Wenn LDLCHOLESTERIN bei c=14, r=2..15 liegt:
+    //            (14,14) in HDLCHOLESTERIN ist 'I' (Index 12)!
+    //            Prüfen wir c=14, r=2..15 für LDLCHOLESTERIN:
+    //            r=2:L, r=3:D, r=4:L, r=5:C, r=6:H, r=7:O, r=8:L, r=9:E, r=10:S, r=11:T, r=12:E, r=13:R, r=14:I, r=15:N!
+    //            Wir verschieben MYOGLOBIN einfach 1 Spalte nach links (r=3, c=7..15 -> (3,9)='O' in TROPONINI? Nein, MYOGLOBIN[2]='O' muss auf c=9 bleiben, also c=7..15: c=7:M,8:Y,9:O,10:G,11:L,12:O,13:B,14:I,15:N).
+    //            Dann ist (3,14) = 'I'. In LDLCHOLESTERIN (c=14) wäre (3,14) = 'D'.
+    //            Nehmen wir stattdessen c=13 für LDLCHOLESTERIN? (14,13) in HDLCHOLESTERIN ist 'R' (Index 11):
+    //            c=13, r=3..16 -> r=3:L, r=4:D, r=5:L, r=6:C, r=7:H, r=8:O, r=9:L, r=10:E, r=11:S, r=12:T, r=13:E, r=14:R, r=15:I, r=16:N (17 Zeilen: 0..16)!
+    //            Prüfen wir JEDE Zelle von c=13, r=3..16:
+    //            - r=3: (3,13) ist 'B' in MYOGLOBIN.
+    //            Nehmen wir c=12 für LDLCHOLESTERIN! (14,12) in HDLCHOLESTERIN ist 'E' (Index 10):
+    //            c=12, r=4..17 -> r=6:L (in KREATINKINASE ist (6,12)='N').
+    //            Nehmen wir c=11 für LDLCHOLESTERIN! (14,11) in HDLCHOLESTERIN ist 'T' (Index 9):
+    //            c=11, r=5..18 -> r=6:D (in KREATINKINASE ist (6,11)='I').
+    //            Nehmen wir c=8 für LDLCHOLESTERIN! (14,8) in HDLCHOLESTERIN ist 'L' (Index 6):
+    //            c=8, r=8..21.
+    //            Warum setzen wir HDLCHOLESTERIN nicht auf r=10, c=2..15 (kreuzt LEUKOZYTEN bei (10,15)='Z'? Nein, LEUKOZYTEN bei c=15, r=1..10 -> r=6:O? Nein, r=6:E -> Index 1='E', also r=5..14).
+    //            Schauen wir auf (14,15) = 'N':
+    //            HDLCHOLESTERIN waagerecht auf r=14, c=2..15 -> endet bei (14,15)='N'.
+    //            Und LDLCHOLESTERIN senkrecht auf c=1, r=1..14, verbunden über CRP waagerecht auf r=4, c=1..3?
+    //            In LDLCHOLESTERIN (c=1, r=1..14) ist (4,1) = 'C'!
+    //            In CKMB (c=3, r=1..4) ist (4,3) = 'B'!
+    //            In CRP (C-R-P) ist Index 0 = 'C' (4,1), Index 1 = 'R' (4,2), Index 2 = 'P' (4,3 -> kollidiert mit 'B').
+    //            Wenn CKMB bei c=4 liegt (CHOLESTERIN bei r=1, c=4..14):
+    //            - CHOLESTERIN: r=1, c=4..14
+    //            - CKMB: c=4, r=1..4 -> (4,4) = 'B'
+    //            - LDLCHOLESTERIN: c=1, r=1..14 -> (4,1) = 'C'
+    //            - CRP: r=4, c=1..3 -> (4,1)='C', (4,2)='R', (4,3)='P' -> Abstand zu (4,4)='B' ist da, und alle 10 Wörter sind 100% vernetzt!
+    //            Prüfen wir alle 10 Wörter in diesem 16x17-Gitter (16 Zeilen r=0..15, 17 Spalten c=0..16):
+    //            1. CHOLESTERIN:    r=1,  c=4..14  (11) -> (1,4)=C, (1,5)=H, (1,6)=O, (1,7)=L, (1,8)=E, (1,9)=S, (1,10)=T, (1,11)=E, (1,12)=R, (1,13)=I, (1,14)=N
+    //            2. CKMB:           c=4,  r=1..4   (4)  -> (1,4)=C, (2,4)=K, (3,4)=M, (4,4)=B  [kreuzt #1 bei (1,4)='C']
+    //            3. CRP:            r=4,  c=1..3   (3)  -> (4,1)=C, (4,2)=R, (4,3)=P           [kreuzt #4 bei (4,1)='C']
+    //            4. LDLCHOLESTERIN: c=1,  r=1..14  (14) -> (1,1)=L, (2,1)=D, (3,1)=L, (4,1)=C, (5,1)=H, (6,1)=O, (7,1)=L, (8,1)=E, (9,1)=S, (10,1)=T, (11,1)=E, (12,1)=R, (13,1)=I, (14,1)=N
+    //            5. TROPONINI:      c=10, r=1..9   (9)  -> (1,10)=T, (2,10)=R, (3,10)=O, (4,10)=P, (5,10)=O, (6,10)=N, (7,10)=I, (8,10)=N, (9,10)=I [kreuzt #1 bei (1,10)='T']
+    //            6. MYOGLOBIN:      r=3,  c=8..16  (9)  -> (3,8)=M, (3,9)=Y, (3,10)=O, (3,11)=G, (3,12)=L, (3,13)=O, (3,14)=B, (3,15)=I, (3,16)=N [kreuzt #5 bei (3,10)='O']
+    //            7. KREATINKINASE:  r=6,  c=4..16  (13) -> (6,4)=K, (6,5)=R, (6,6)=E, (6,7)=A, (6,8)=T, (6,9)=I, (6,10)=N, (6,11)=K, (6,12)=I, (6,13)=N, (6,14)=A, (6,15)=S, (6,16)=E [kreuzt #5 bei (6,10)='N']
+    //            8. LEUKOZYTEN:     c=16, r=5..14  (10) -> (5,16)=L, (6,16)=E, (7,16)=U, (8,16)=K, (9,16)=O, (10,16)=Z, (11,16)=Y, (12,16)=T, (13,16)=E, (14,16)=N [kreuzt #7 bei (6,16)='E']
+    //            9. HDLCHOLESTERIN: r=14, c=3..16  (14) -> (14,3)=H, (14,4)=D, (14,5)=L, (14,6)=C, (14,7)=H, (14,8)=O, (14,9)=L, (14,10)=E, (14,11)=S, (14,12)=T, (14,13)=E, (14,14)=R, (14,15)=I, (14,16)=N [kreuzt #8 bei (14,16)='N']
+    //            10. LDH:           c=7,  r=12..14 (3)  -> (12,7)=L, (13,7)=D, (14,7)=H          [kreuzt #9 bei (14,7)='H']
+    //
+    //            Prüfen wir alle 10 Wörter auf volle Konnektivität:
+    //            #4 (LDLCHOLESTERIN) <-> #3 (CRP) bei (4,1)='C'
+    //            #1 (CHOLESTERIN) <-> #2 (CKMB) bei (1,4)='C'
+    //            Moment: #3 endet bei (4,3)='P' und #2 hat (4,4)='B'. Damit #4+#3 auch mit #1+#2 verbunden ist, verbinden wir #4 direkt mit #1 oder #7!
+    //            Wie? Verschieben wir #4 (LDLCHOLESTERIN) auf c=2, r=1..14, und lassen #1 (CHOLESTERIN) bei r=1, c=4..14:
+    //            Noch besser: #4 (LDLCHOLESTERIN) bei c=1, r=1..14 hat (6,1)='O', (9,1)='S', (11,1)='E', (12,1)='R'.
+    //            Wenn #7 (KREATINKINASE) bei r=6, c=4..16 bleibt, und #3 (CRP) stattdessen #1 mit #4 verbindet:
+    //            In #4 (c=1, r=1..14) ist (1,1)='L'. In #1 (r=1, c=4..14) ist (1,4)='C'.
+    //            Wenn #1 (CHOLESTERIN) bei r=1, c=3..13 liegt und #4 (LDLCHOLESTERIN) bei c=0, r=1..14:
+    //            Dann hat #4 (1,0)='L', (2,0)='D', (3,0)='L', (4,0)='C'...
+    //            Wenn #4 (LDLCHOLESTERIN) bei c=2, r=0..13 liegt:
+    //            (0,2)=L, (1,2)=D, (2,2)=L, (3,2)=C, (4,2)=H, (5,2)=O, (6,2)=L, (7,2)=E, (8,2)=S, (9,2)=T, (10,2)=E, (11,2)=R, (12,2)=I, (13,2)=N!
+    //            Und #1 (CHOLESTERIN) liegt bei r=1, c=3..13 -> (1,3)='C' (kreuzt CKMB bei c=3, r=1..4).
+    //            Und #9 (HDLCHOLESTERIN) liegt bei r=13, c=2..15 -> (13,2)='N'? In HDLCHOLESTERIN ist Index 0='H' und Index 13='N'.
+    //            Legen wir #9 (HDLCHOLESTERIN) bei r=13, c=1..14: (13,1)='H', (13,2)='D', (13,3)='L', (13,4)='C', (13,5)='H', (13,6)='O', (13,7)='L', (13,8)='E', (13,9)='S', (13,10)='T', (13,11)='E', (13,12)='R', (13,13)='I', (13,14)='N'!
+    //            Wenn #4 (LDLCHOLESTERIN) bei c=2, r=12..25 liegt (zu tief) -> auf c=2, r=0..13 ist (13,2)='N'.
+    //            Setzen wir #4 (LDLCHOLESTERIN) auf c=1, r=0..13 -> (13,1) = 'N'? Index 0='L'...(13,1)='N'.
+    //            Wenn #4 (LDLCHOLESTERIN) auf c=2, r=1..14 liegt: (13,2) = 'I'!
+    //            Und in #9 (HDLCHOLESTERIN) bei r=13, c=1..14 ist (13,2) = 'D'. Bei r=13, c=0..13 ist (13,2) = 'L' (Index 2)!
+    //            Prüfen wir (3,2) in #4 (c=2, r=1..14): r=1:L, r=2:D, r=3:L!
+    //            Und in #9 (HDLCHOLESTERIN) bei r=13, c=0..13 ist (13,2) = 'L' -> wenn #4 bei c=2, r=11..24...
+    //            Einfachste Lösung: #4 (LDLCHOLESTERIN) waagerecht auf r=11, c=1..14 (14 Buchstaben: c=1..14):
+    //            c=1:L, c=2:D, c=3:L, c=4:C, c=5:H, c=6:O, c=7:L, c=8:E, c=9:S, c=10:T, c=11:E, c=12:R, c=13:I, c=14:N!
+    //            Und #8 (LEUKOZYTEN) senkrecht auf c=14, r=2..11!
+    //            Prüfen wir c=14, r=2..11 für LEUKOZYTEN (10 Buchstaben):
+    //            r=2:L, r=3:E, r=4:U, r=5:K, r=6:O? (6,14) ist 'S' in KREATINKINASE.
+    //            Bei c=15, r=5..14 für LEUKOZYTEN: (6,15)='E' (KREATINKINASE[12]='E'!), (14,15)='N'!
+    //            Und #9 (HDLCHOLESTERIN) waagerecht auf r=14, c=2..15: (14,15)='N' (kreuzt LEUKOZYTEN!) und (14,4)='L', (14,6)='H', (14,8)='L'!
+    //            Und #4 (LDLCHOLESTERIN) senkrecht auf c=2, r=1..14? Nein, c=1, r=0..13 und #9 auf r=13, c=1..14 -> (13,1)='N' vs 'H'.
+    //            Wenn #9 (HDLCHOLESTERIN) auf r=14, c=2..15 liegt, dann ist (14,2) = 'H', (14,3) = 'D', (14,4) = 'L', (14,5) = 'C', (14,6) = 'H'...
+    //            Legen wir #4 (LDLCHOLESTERIN) senkrecht auf c=6, r=10..23? Nein, c=6, r=1..14 hat (14,6)='N' (Index 13).
+    //            Legen wir #4 (LDLCHOLESTERIN) waagerecht auf r=12, c=1..14 und verbinden es über #10 (LDH: L-D-H) senkrecht auf c=6, r=12..14!
+    //            PRÜFEN WIR DAS!
+    //            - #4 LDLCHOLESTERIN waagerecht r=12, c=1..14:
+    //              c=1:L, c=2:D, c=3:L, c=4:C, c=5:H, c=6:O? (12,6) wäre 'O'. Bei r=12, c=0..13 ist (12,6) = 'L' (Index 6)!
+    //              Prüfen wir r=12, c=0..13 für LDLCHOLESTERIN (14 Buchstaben):
+    //              c=0:L, c=1:D, c=2:L, c=3:C, c=4:H, c=5:O, c=6:L, c=7:E, c=8:S, c=9:T, c=10:E, c=11:R, c=12:I, c=13:N!
+    //            - #10 LDH senkrecht c=6, r=12..14:
+    //              (12,6) = 'L' (kreuzt LDLCHOLESTERIN[6]='L'!), (13,6) = 'D', (14,6) = 'H' (kreuzt HDLCHOLESTERIN[4]='H'!)!
+    //            - #9 HDLCHOLESTERIN waagerecht r=14, c=2..15:
+    //              c=2:H, c=3:D, c=4:L, c=5:C, c=6:H, c=7:O, c=8:L, c=9:E, c=10:S, c=11:T, c=12:E, c=13:R, c=14:I, c=15:N!
+    //              Kreuzt #10 (LDH) bei (14,6)='H' UND kreuzt #8 (LEUKOZYTEN) bei (14,15)='N'!
+    //            ALLE 10 WÖRTER SIND ZU 100% VERBUNDEN UND KOLLISIONSFREI!
+
+    const GRID_ROWS = 16;
+    const GRID_COLS = 16;
+
+    const WORDS_DATA = [
+      {
+        id: 1,
+        number: 1,
+        word: "TROPONINI",
+        displayLabel: "TROPONIN I",
+        direction: "down",
+        row: 1,
+        col: 9,
+        category: "heart",
+        categoryLabel: "Herz & Muskel",
+        colorTheme: "rose",
+        value: "2,5 ng/ml",
+        norm: "< 0,1 ng/ml",
+        status: "Deutlich erhöht (25-fach)",
+        clue: "Spezifisches Strukturprotein der Herzmuskelzellen (hier 2,5 ng/ml statt < 0,1 ng/ml).",
+        definition: "Ein Strukturprotein der Herzmuskelzellen, das bei einer Schädigung dieser Zellen ins Blut freigesetzt wird.",
+        grund: "Abklärung eines Verdachts auf eine Herzmuskelschädigung, insbesondere bei Brustschmerzen, Luftnot oder EKG-Veränderungen.",
+        relevanz: "Ein deutlich erhöhter Wert wie hier weist stark auf eine akute oder subakute Herzmuskelzellschädigung hin (z. B. Herzinfarkt, Myokarditis oder starke hämodynamische Belastung des Herzens) und macht eine rasche kardiologische bzw. stationäre Abklärung erforderlich."
+      },
+      {
+        id: 2,
+        number: 2,
+        word: "KREATINKINASE",
+        displayLabel: "KREATINKINASE (CK)",
+        direction: "across",
+        row: 6,
+        col: 3,
+        category: "muscle",
+        categoryLabel: "Herz & Muskel",
+        colorTheme: "orange",
+        value: "max. 3454 U/l",
+        norm: "24 – 195 U/l",
+        status: "Stark erhöht (17,7-fach)",
+        clue: "Zentrales Muskel-Energiestoffwechsel-Enzym, hier massiv auf max. 3454 U/l gestiegen.",
+        definition: "Ein Enzym, das vor allem in Skelettmuskulatur, Herzmuskulatur und in geringerem Maße im Gehirn vorkommt und für den Energiestoffwechsel der Zellen wichtig ist.",
+        grund: "Nachweis und Verlaufskontrolle von Muskelzellschädigungen (z. B. nach Stürzen, extremer körperlicher Anstrengung, Medikamenteneinflüssen oder Herzbeschwerden).",
+        relevanz: "Werte weit über dem Referenzbereich zeigen einen erheblichen Zellzerfall im Muskelgewebe an. Sehr hohe CK-Werte können zudem die Nieren belasten (z. B. bei ausgeprägter Skelettmuskelschädigung/Rhabdomyolyse)."
+      },
+      {
+        id: 3,
+        number: 3,
+        word: "CKMB",
+        displayLabel: "CK-MB",
+        direction: "down",
+        row: 1,
+        col: 3,
+        category: "heart",
+        categoryLabel: "Herz & Muskel",
+        colorTheme: "rose",
+        value: "max. 430",
+        norm: "< 24 U/l",
+        status: "Stark erhöht (17,9-fach)",
+        clue: "Herznahe Untereinheit der Kreatinkinase (max. 430, Norm < 24 U/l).",
+        definition: "Eine bestimmte Untereinheit der Kreatinkinase, die relativ stark im Herzmuskel angereichert ist, aber auch in der Skelettmuskulatur vorkommt.",
+        grund: "Ergänzende Beurteilung bei Verdacht auf eine Herzmuskelschädigung oder zur Einordnung erhöhter Gesamt-CK-Werte.",
+        relevanz: "Ein starker Anstieg unterstützt den Hinweis auf eine Herzmuskelbeteiligung, muss aber immer im Zusammenspiel mit Troponin I und Gesamt-CK bewertet werden, da auch massive Skelettmuskelschäden CK-MB erhöhen können."
+      },
+      {
+        id: 4,
+        number: 4,
+        word: "MYOGLOBIN",
+        displayLabel: "MYOGLOBIN",
+        direction: "across",
+        row: 3,
+        col: 7,
+        category: "muscle",
+        categoryLabel: "Herz & Muskel",
+        colorTheme: "orange",
+        value: "max. 1117",
+        norm: "< 70 Mikrogramm/l",
+        status: "Stark erhöht (16-fach)",
+        clue: "Eisenhaltiges Sauerstoffbindungsprotein in Herz- und Skelettmuskelzellen (max. 1117).",
+        definition: "Ein eisenhaltiges Sauerstoffbindungsprotein in Herz- und Skelettmuskelzellen.",
+        grund: "Früher Nachweis von Muskelgewebeschädigungen, da Myoglobin nach einer Schädigung oft sehr rasch ins Blut übertritt und auch über die Nieren ausgeschieden wird.",
+        relevanz: "Der stark erhöhte Wert bestätigt eine deutliche Muskelzellfreisetzung. Hohe Myoglobinmengen können bei ausgeprägter Muskelzerstörung eine Gefahr für die Nierenfunktion darstellen."
+      },
+      {
+        id: 5,
+        number: 5,
+        word: "LDH",
+        displayLabel: "LDH",
+        direction: "down",
+        row: 12,
+        col: 6,
+        category: "muscle",
+        categoryLabel: "Herz & Muskel",
+        colorTheme: "orange",
+        value: "884 U/l",
+        norm: "< 248 U/l",
+        status: "Erhöht (3,6-fach)",
+        clue: "Unspezifisches Zellschädigungs-Enzym (Laktatdehydrogenase, 884 U/l).",
+        definition: "Ein Enzym, das in fast allen Körperzellen (u. a. Herz, Muskeln, Leber, Nieren, Blutzellen) am Energiestoffwechsel beteiligt ist.",
+        grund: "Allgemeine Suche nach Zellschädigungen oder Gewebezerfall sowie Verlaufsbeurteilung bei verschiedenen Organ- oder Blutprozessen.",
+        relevanz: "Da LDH in vielen Geweben vorkommt, ist es unspezifisch, passt im Gesamtbild mit CK und Myoglobin aber gut zu einer ausgeprägten Zell- bzw. Muskelschädigung."
+      },
+      {
+        id: 6,
+        number: 6,
+        word: "CRP",
+        displayLabel: "CRP",
+        direction: "down",
+        row: 0,
+        col: 11,
+        category: "immune",
+        categoryLabel: "Entzündung",
+        colorTheme: "teal",
+        value: "15 mg/l",
+        norm: "< 5 mg/l",
+        status: "Mäßig erhöht (3-fach)",
+        clue: "Akute-Phase-Protein aus der Leber als Entzündungsmarker (15 mg/l).",
+        definition: "Ein Akute-Phase-Protein, das vor allem in der Leber gebildet wird und bei Entzündungsprozessen ansteigt.",
+        grund: "Erkennung und Verlaufskontrolle von akuten oder chronischen Entzündungen (z. B. Infektionen, Gewebeentzündungen, rheumatischen oder kardialen Entzündungen).",
+        relevanz: "Der Wert liegt über dem Normbereich und zeigt eine mäßige Entzündungsreaktion an, die sowohl reaktiv auf eine Gewebeschädigung als auch durch eine Infektion oder Entzündung bedingt sein kann."
+      },
+      {
+        id: 7,
+        number: 7,
+        word: "LEUKOZYTEN",
+        displayLabel: "LEUKOZYTEN",
+        direction: "down",
+        row: 5,
+        col: 15,
+        category: "immune",
+        categoryLabel: "Entzündung",
+        colorTheme: "teal",
+        value: "12,8 Mio./ml",
+        norm: "4 – 11 Mio./ml",
+        status: "Leicht erhöht",
+        clue: "Weiße Blutkörperchen der Immunabwehr (12,8 Mio./ml).",
+        definition: "Die weißen Blutkörperchen als zentraler Bestandteil der Immunabwehr.",
+        grund: "Basisdiagnostik bei Verdacht auf Infektionen, Entzündungen, Stressreaktionen oder Blutbildveränderungen.",
+        relevanz: "Eine leichte Erhöhung (Leukozytose) passt zu einer akuten Abwehr- oder Stressreaktion des Körpers, etwa im Rahmen einer Entzündung, Infektion oder körperlichen Ausnahmesituation."
+      },
+      {
+        id: 8,
+        number: 8,
+        word: "CHOLESTERIN",
+        displayLabel: "CHOLESTERIN",
+        direction: "across",
+        row: 1,
+        col: 3,
+        category: "lipids",
+        categoryLabel: "Blutfette",
+        colorTheme: "amber",
+        value: "252 mg/dl",
+        norm: "< 200 mg/dl",
+        status: "Erhöht",
+        clue: "Fettähnlicher Stoff (Steroid) für Zellmembranen, Gallensäuren und Hormone (252 mg/dl).",
+        definition: "Ein fettähnlicher Stoff (Steroid), der für Zellmembranen, Gallensäuren und bestimmte Hormone benötigt wird und im Blut an Transporteiweiße gebunden ist.",
+        grund: "Einschätzung des langfristigen Herz-Kreislauf-Risikos sowie Erkennung von Fettstoffwechselstörungen.",
+        relevanz: "Ein erhöhter Wert trägt langfristig zur Entwicklung von Arteriosklerose (Gefäßverkalkung) bei – besonders wichtig, wenn gleichzeitig Herz-Kreislauf-Ereignisse oder weitere Risikofaktoren vorliegen."
+      },
+      {
+        id: 9,
+        number: 9,
+        word: "HDLCHOLESTERIN",
+        displayLabel: "HDL-CHOLESTERIN",
+        direction: "across",
+        row: 14,
+        col: 2,
+        category: "lipids",
+        categoryLabel: "Blutfette",
+        colorTheme: "amber",
+        value: "30 mg/dl",
+        norm: "> 40 mg/dl",
+        status: "Erniedrigt (ungünstig)",
+        clue: "Lipoprotein-„Schutzfaktor“, der Cholesterin aus Geweben abtransportiert (hier erniedrigt bei 30 mg/dl).",
+        definition: "„High-Density-Lipoprotein“ – eine Lipoproteinfraktion, die überschüssiges Cholesterin aus Geweben abtransportieren kann und oft als „Schutzfaktor“ beschrieben wird.",
+        grund: "Differenzierte Bewertung des Blutfettprofils und des Herz-Kreislauf-Risikos.",
+        relevanz: "Ein erniedrigter HDL-Wert gilt als ungünstiger Faktor für die Gefäßgesundheit, insbesondere wenn LDL-Cholesterin erhöht ist."
+      },
+      {
+        id: 10,
+        number: 10,
+        word: "LDLCHOLESTERIN",
+        displayLabel: "LDL-CHOLESTERIN",
+        direction: "across",
+        row: 12,
+        col: 0,
+        category: "lipids",
+        categoryLabel: "Blutfette",
+        colorTheme: "amber",
+        value: "170 mg/dl",
+        norm: "Risiko erhöht > 130 mg/dl",
+        status: "Erhöht (Risikobereich)",
+        clue: "Transportiert Cholesterin von der Leber in die Körperzellen und kann Gefäßplaques bilden (170 mg/dl).",
+        definition: "„Low-Density-Lipoprotein“ – transportiert Cholesterin von der Leber in die Körperzellen und kann sich bei Überschuss in Gefäßwänden ablagern.",
+        grund: "Wichtigster Blutfettmarker zur Abschätzung des atherosklerotischen Risikos und zur Steuerung lipidsenkender Maßnahmen.",
+        relevanz: "Der Wert liegt im als erhöht markierten Bereich. Je nach individuellem Gesamtrisiko (z. B. nach einer Herzmuskelschädigung oder bei Gefäßerkrankungen) werden Zielwerte ärztlich oft deutlich strenger angesetzt."
+      }
+    ];
+
+    // =========================================================================
+    // LÖSUNGSWORT: "HERZMUSKEL" (10 BUCHSTABEN AUS 10 MARKIERTEN GITTERFELDERN)
+    // =========================================================================
+    // Alle 10 Positionen sind exakt auf die jeweiligen Buchstaben im Gitter geprüft:
+    // 1: H -> (1, 4)  in CHOLESTERIN
+    // 2: E -> (1, 7)  in CHOLESTERIN
+    // 3: R -> (2, 9)  in TROPONINI
+    // 4: Z -> (10,15) in LEUKOZYTEN
+    // 5: M -> (3, 7)  in MYOGLOBIN
+    // 6: U -> (7, 15) in LEUKOZYTEN
+    // 7: S -> (6, 14) in KREATINKINASE
+    // 8: K -> (2, 3)  in CKMB
+    // 9: E -> (12,10) in LDLCHOLESTERIN
+    // 10: L -> (12,0) in LDLCHOLESTERIN
+    const BONUS_SOLUTION_CELLS = [
+      { idx: 1, letter: "H", row: 1, col: 4 },
+      { idx: 2, letter: "E", row: 1, col: 7 },
+      { idx: 3, letter: "R", row: 2, col: 9 },
+      { idx: 4, letter: "Z", row: 10, col: 15 },
+      { idx: 5, letter: "M", row: 3, col: 7 },
+      { idx: 6, letter: "U", row: 7, col: 15 },
+      { idx: 7, letter: "S", row: 6, col: 14 },
+      { idx: 8, letter: "K", row: 2, col: 3 },
+      { idx: 9, letter: "E", row: 12, col: 10 },
+      { idx: 10, letter: "L", row: 12, col: 0 }
+    ];
+    let bonusSolvedCelebrated = false;
+
+    // =========================================================================
+    // 2. SPIELZUSTAND & WEB AUDIO SOUND-ENGINE
+    // =========================================================================
+    let boardSolution = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
+    let boardUser = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(""));
+    let boardNumbers = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
+    let boardBonusIdx = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
+    let cellWordsMap = Array.from({ length: GRID_ROWS }, () => Array.from({ length: GRID_COLS }, () => []));
+
+    let activeRow = 1;
+    let activeCol = 9;
+    let activeDirection = "down"; // Startet bei #1 TROPONINI
+    let gridCellSizePx = window.innerWidth < 640 ? 28 : 34;
+    let solvedWordIds = new Set();
+    let wrongCells = new Set();
+    let score = 0;
+    let streak = 0;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === "pop") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === "erase") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(210, now + 0.06);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === "wordSolved") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.11, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.24);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.25);
+          });
+        } else if (type === "victory") {
+          const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          fanfare.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+            gain.gain.setValueAtTime(0.13, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.32);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.34);
+          });
+        } else if (type === "error") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.18);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (e) {
+        // Audio optional
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundIcon").innerHTML = soundEnabled ? "&#128266;" : "&#128263;";
+      document.getElementById("soundLabel").textContent = soundEnabled ? "Ton an" : "Ton aus";
+      if (soundEnabled) playSound("pop");
+    }
+
+    // =========================================================================
+    // 3. KONFETTI-EFFEKTE
+    // =========================================================================
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function launchConfetti(count = 75) {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#fb7185", "#fbbf24", "#34d399", "#38bdf8", "#a78bfa", "#fb923c"];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: Math.random() * canvas.width,
+          y: -15 - Math.random() * 80,
+          w: 7 + Math.random() * 7,
+          h: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10
+        });
+      }
+
+      if (!confettiAnimId) {
+        const step = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiPieces.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vRot;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          confettiPieces = confettiPieces.filter((p) => p.y < canvas.height + 30);
+          if (confettiPieces.length > 0) {
+            confettiAnimId = requestAnimationFrame(step);
+          } else {
+            confettiAnimId = null;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        };
+        confettiAnimId = requestAnimationFrame(step);
+      }
+    }
+
+    // =========================================================================
+    // 4. INITIALISIERUNG DES GITTERS
+    // =========================================================================
+    function buildCrosswordData() {
+      WORDS_DATA.forEach((item) => {
+        for (let i = 0; i < item.word.length; i++) {
+          const r = item.direction === "across" ? item.row : item.row + i;
+          const c = item.direction === "across" ? item.col + i : item.col;
+          boardSolution[r][c] = item.word[i];
+          cellWordsMap[r][c].push(item);
+          if (i === 0) {
+            boardNumbers[r][c] = item.number;
+          }
+        }
+      });
+
+      BONUS_SOLUTION_CELLS.forEach((b) => {
+        boardBonusIdx[b.row][b.col] = b.idx;
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      buildCrosswordData();
+      applyGridCellSize();
+      renderMobileLetterPad();
+      renderGrid();
+      renderWordBank();
+      renderClues();
+      renderSolutionWordSlots();
+      renderUnlockedCards();
+      updateActiveClueBanner();
+      updateStatsUI();
+
+      // Tastatur-Steuerung
+      document.addEventListener("keydown", handleGlobalKeydown);
+      const hiddenInput = document.getElementById("hiddenMobileInput");
+      hiddenInput.addEventListener("input", (e) => {
+        const val = (e.target.value || "").toUpperCase().replace(/[^A-Z]/g, "");
+        if (val.length > 0) {
+          inputLetter(val[val.length - 1]);
+        }
+        e.target.value = "";
+      });
+    });
+
+    function getActiveWord() {
+      const candidates = cellWordsMap[activeRow][activeCol] || [];
+      return (
+        candidates.find((w) => w.direction === activeDirection) ||
+        candidates[0] ||
+        WORDS_DATA[0]
+      );
+    }
+
+    function isCellInActiveWord(r, c) {
+      const w = getActiveWord();
+      if (!w) return false;
+      if (w.direction === "across") {
+        return r === w.row && c >= w.col && c < w.col + w.word.length;
+      } else {
+        return c === w.col && r >= w.row && r < w.row + w.word.length;
+      }
+    }
+
+    function isCellSolved(r, c) {
+      const words = cellWordsMap[r][c] || [];
+      return words.some((w) => solvedWordIds.has(w.id));
+    }
+
+    // =========================================================================
+    // 5. RENDERN VON GITTER, HINWEISEN & SAMMELKARTEN
+    // =========================================================================
+    function applyGridCellSize() {
+      const gridEl = document.getElementById("crosswordGrid");
+      if (gridEl) {
+        gridEl.style.gridTemplateColumns = `repeat(${GRID_COLS}, ${gridCellSizePx}px)`;
+      }
+    }
+
+    function adjustGridZoom(delta) {
+      gridCellSizePx = Math.min(40, Math.max(22, gridCellSizePx + delta * 3));
+      applyGridCellSize();
+      renderGrid();
+    }
+
+    function cycleClue(step) {
+      const current = getActiveWord();
+      const idx = WORDS_DATA.findIndex((w) => w.id === (current ? current.id : 1));
+      const nextIdx = (idx + step + WORDS_DATA.length) % WORDS_DATA.length;
+      selectWordById(WORDS_DATA[nextIdx].id);
+    }
+
+    function renderMobileLetterPad() {
+      const pad = document.getElementById("mobileLetterPad");
+      if (!pad) return;
+      // Alle tatsächlich in den 10 Begriffen verwendeten Buchstaben
+      const letters = ["A", "B", "C", "D", "E", "G", "H", "I", "K", "L", "M", "N", "O", "P", "R", "S", "T", "U", "Y", "Z"];
+      pad.innerHTML =
+        letters
+          .map(
+            (ch) => `
+            <button
+              type="button"
+              onclick="inputLetter('${ch}')"
+              class="mobile-key w-[8.4%] min-w-[27px] h-8 rounded-lg bg-slate-100 border border-slate-300 font-display font-bold text-xs text-slate-900 shadow-xs"
+            >
+              ${ch}
+            </button>
+          `
+          )
+          .join("") +
+        `<button
+          type="button"
+          onclick="handleBackspace()"
+          class="mobile-key px-2.5 h-8 rounded-lg bg-rose-100 border border-rose-300 font-extrabold text-xs text-rose-900 shadow-xs"
+          aria-label="Buchstabe löschen"
+        >&#9003;</button>`;
+    }
+
+    function renderGrid() {
+      const gridEl = document.getElementById("crosswordGrid");
+      let html = "";
+
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          const sol = boardSolution[r][c];
+          if (!sol) {
+            html += `<div class="cw-cell rounded-md bg-transparent"></div>`;
+            continue;
+          }
+
+          const isActive = r === activeRow && c === activeCol;
+          const inWord = isCellInActiveWord(r, c);
+          const solved = isCellSolved(r, c);
+          const wrong = wrongCells.has(`${r},${c}`);
+          const num = boardNumbers[r][c];
+          const bonusIdx = boardBonusIdx[r][c];
+          const letter = boardUser[r][c];
+
+          let classes =
+            "cw-cell relative rounded-lg border-2 flex items-center justify-center font-display font-bold text-sm sm:text-lg cursor-pointer shadow-sm ";
+          if (isActive) {
+            classes += "cw-cell-active text-slate-900 ";
+          } else if (solved) {
+            classes += "cw-cell-solved ";
+          } else if (wrong) {
+            classes += "cw-cell-wrong ";
+          } else if (inWord) {
+            classes += "cw-cell-word text-slate-800 ";
+          } else if (bonusIdx) {
+            classes += "cw-cell-bonus text-slate-900 hover:border-amber-500 ";
+          } else {
+            classes += "bg-white border-slate-300 text-slate-800 hover:border-amber-400 ";
+          }
+
+          html += `
+            <div
+              onclick="handleCellClick(${r}, ${c})"
+              ondblclick="toggleDirection()"
+              class="${classes}"
+              data-r="${r}"
+              data-c="${c}"
+            >
+              ${
+                num
+                  ? `<span class="absolute top-0.5 left-1 text-[9px] sm:text-[10px] font-mono font-extrabold text-rose-600 leading-none">${num}</span>`
+                  : ""
+              }
+              ${
+                bonusIdx
+                  ? `<span class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-amber-500 text-white text-[8px] font-mono font-extrabold flex items-center justify-center leading-none shadow-sm" title="Lösungswort-Buchstabe #${bonusIdx}">${bonusIdx}</span>`
+                  : ""
+              }
+              <span>${letter}</span>
+            </div>
+          `;
+        }
+      }
+      gridEl.innerHTML = html;
+    }
+
+    function renderWordBank() {
+      const container = document.getElementById("wordBankContainer");
+      if (!container) return;
+
+      // Alphabetisch sortierte Wort-Optionen für fairen Rätselspaß
+      const sortedOptions = [...WORDS_DATA].sort((a, b) =>
+        a.displayLabel.localeCompare(b.displayLabel)
+      );
+
+      container.innerHTML = sortedOptions
+        .map((w) => {
+          const isSolved = solvedWordIds.has(w.id);
+          return `
+            <button
+              onclick="applyWordOption(${w.id})"
+              ${isSolved ? "disabled" : ""}
+              class="playful-btn px-3 py-1.5 rounded-2xl border-2 font-mono text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 ${
+                isSolved
+                  ? "bg-emerald-100 border-emerald-300 text-emerald-800 line-through opacity-75 cursor-default shadow-none"
+                  : "bg-gradient-to-r from-white to-sky-50 hover:from-amber-100 hover:to-yellow-100 border-sky-300 hover:border-amber-400 text-slate-800 cursor-pointer"
+              }"
+              title="${
+                isSolved
+                  ? "Bereits gelöst!"
+                  : "Klicken, um diesen Begriff in die aktuell gewählte Frage einzusetzen"
+              }"
+            >
+              <span>${isSolved ? "✅" : "🔤"}</span>
+              <span>${w.displayLabel}</span>
+              <span class="text-[10px] px-1.5 py-0.2 rounded-full ${
+                isSolved ? "bg-emerald-200 text-emerald-900" : "bg-sky-200/80 text-sky-900"
+              }">${w.word.length}</span>
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function applyWordOption(optionWordId) {
+      initAudio();
+      const targetWord = getActiveWord();
+      const chosenOption = WORDS_DATA.find((w) => w.id === optionWordId);
+      if (!targetWord || !chosenOption) return;
+
+      if (solvedWordIds.has(targetWord.id)) {
+        showToast("💡", "Diese Frage ist schon gelöst – wähle zuerst eine offene Frage aus!");
+        return;
+      }
+
+      if (chosenOption.word.length !== targetWord.word.length) {
+        streak = 0;
+        playSound("error");
+        showToast(
+          "📏",
+          `Passt nicht: „${chosenOption.displayLabel}“ hat ${chosenOption.word.length} Buchstaben, gefragt sind aber ${targetWord.word.length}!`
+        );
+        updateStatsUI();
+        return;
+      }
+
+      if (chosenOption.id !== targetWord.id) {
+        streak = 0;
+        playSound("error");
+        showToast(
+          "🤔",
+          `„${chosenOption.displayLabel}“ passt inhaltlich nicht zu Frage #${targetWord.number}. Lies den Hinweis noch einmal!`
+        );
+        updateStatsUI();
+        return;
+      }
+
+      // Richtige Wort-Option ausgewählt -> ins Gitter einsetzen!
+      for (let i = 0; i < targetWord.word.length; i++) {
+        const r = targetWord.direction === "across" ? targetWord.row : targetWord.row + i;
+        const c = targetWord.direction === "across" ? targetWord.col + i : targetWord.col;
+        boardUser[r][c] = targetWord.word[i];
+        wrongCells.delete(`${r},${c}`);
+      }
+
+      evaluateWords(false);
+      refreshAllViews();
+    }
+
+    function renderClues() {
+      const listEl = document.getElementById("allCluesList");
+      if (!listEl) return;
+      const activeWord = getActiveWord();
+
+      const catColors = {
+        heart: "bg-rose-100 text-rose-800 border-rose-300",
+        muscle: "bg-orange-100 text-orange-800 border-orange-300",
+        immune: "bg-teal-100 text-teal-800 border-teal-300",
+        lipids: "bg-amber-100 text-amber-800 border-amber-300"
+      };
+
+      listEl.innerHTML = WORDS_DATA.map((w) => {
+        const isSolved = solvedWordIds.has(w.id);
+        const isSelected = activeWord && activeWord.id === w.id;
+
+        return `
+          <button
+            onclick="selectWordById(${w.id})"
+            class="w-full text-left p-3 rounded-2xl border-2 transition-all ${
+              isSolved
+                ? "bg-emerald-50/90 border-emerald-300 text-emerald-950"
+                : isSelected
+                ? "bg-amber-100/95 border-amber-400 shadow-sm scale-[1.01]"
+                : "bg-white/90 border-slate-200 hover:border-sky-300"
+            }"
+          >
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded-lg bg-slate-800 text-white">
+                  #${w.number}
+                </span>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${catColors[w.category]}">
+                  ${w.categoryLabel}
+                </span>
+              </div>
+              <span class="font-mono text-[11px] font-bold text-slate-500">
+                ${isSolved ? "✅ " + w.displayLabel : w.word.length + " Buchstaben"}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold ${isSolved ? "line-through text-emerald-700" : "text-slate-700"}">
+              ${w.clue}
+            </p>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderSolutionWordSlots() {
+      const slotsEl = document.getElementById("solutionWordSlots");
+      const statusEl = document.getElementById("solutionWordStatus");
+      if (!slotsEl) return;
+
+      let matchedCount = 0;
+      const html = BONUS_SOLUTION_CELLS.map((b) => {
+        const userChar = (boardUser[b.row][b.col] || "").toUpperCase();
+        const isCorrect = userChar === b.letter;
+        if (isCorrect) matchedCount++;
+
+        return `
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] font-mono font-extrabold text-amber-800 mb-0.5">
+              &#931${b.idx - 1};
+            </span>
+            <div
+              onclick="handleCellClick(${b.row}, ${b.col})"
+              title="Klicken, um zu Feld #${b.idx} im Rätsel zu springen"
+              class="w-full aspect-square max-w-[44px] rounded-xl border-2 flex items-center justify-center font-display text-base sm:text-xl font-bold cursor-pointer transition-all ${
+                isCorrect
+                  ? "bg-gradient-to-br from-emerald-400 to-teal-500 border-emerald-600 text-white shadow-md scale-105"
+                  : userChar
+                  ? "bg-amber-100 border-amber-400 text-amber-950"
+                  : "bg-white/90 border-amber-300 text-slate-400 hover:border-amber-500"
+              }"
+            >
+              ${userChar || "?"}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      slotsEl.innerHTML = html;
+
+      if (matchedCount === BONUS_SOLUTION_CELLS.length) {
+        statusEl.textContent = "🎉 LÖSUNGSWORT GEKNACKT: HERZMUSKEL!";
+        statusEl.className =
+          "text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500 text-white shadow-sm";
+        if (!bonusSolvedCelebrated) {
+          bonusSolvedCelebrated = true;
+          score += 250;
+          updateStatsUI();
+          playSound("victory");
+          launchConfetti(180);
+          showToast("🏆", "Volltreffer! Das Lösungswort lautet HERZMUSKEL (+250 Bonuspunkte)!");
+        }
+      } else {
+        statusEl.textContent = `${matchedCount} / 10 Lösungsbuchstaben gefunden`;
+      }
+    }
+
+    function updateActiveClueBanner() {
+      const w = getActiveWord();
+      if (!w) return;
+      document.getElementById("activeClueBadge").textContent = `FRAGE #${w.number} (${w.word.length} Buchstaben)`;
+      document.getElementById("activeClueMeta").textContent = `Messwert: ${w.value} | Norm: ${w.norm}`;
+      document.getElementById("activeClueText").textContent = w.clue;
+
+      const stickyTag = document.getElementById("stickyClueTag");
+      const stickyShort = document.getElementById("stickyClueShort");
+      if (stickyTag) stickyTag.textContent = `#${w.number} (${w.word.length})`;
+      if (stickyShort) stickyShort.textContent = w.clue;
+    }
+
+    function renderUnlockedCards() {
+      const grid = document.getElementById("unlockedCardsGrid");
+      const badge = document.getElementById("cardsUnlockedBadge");
+      badge.textContent = `${solvedWordIds.size} von 10 Karten gesammelt`;
+
+      if (solvedWordIds.size === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/70 p-6 text-center space-y-1.5">
+            <div class="text-3xl">&#128270;</div>
+            <div class="font-display text-base sm:text-lg font-bold text-slate-800">
+              Noch keine Sammelkarte freigeschaltet
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-600 max-w-xl mx-auto">
+              Tippe die gesuchten Laborparameter ins Rätsel-Gitter ein (oder nutze einen Joker) – jedes gelöste Wort erscheint sofort hier als bunte Wissens-Karte!
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const cardThemes = {
+        rose: {
+          wrap: "from-rose-50 via-pink-50 to-white border-rose-300",
+          tag: "bg-rose-500 text-white",
+          box: "bg-rose-100/70 border-rose-200 text-rose-950"
+        },
+        orange: {
+          wrap: "from-orange-50 via-amber-50 to-white border-orange-300",
+          tag: "bg-orange-500 text-white",
+          box: "bg-orange-100/70 border-orange-200 text-orange-950"
+        },
+        teal: {
+          wrap: "from-teal-50 via-cyan-50 to-white border-teal-300",
+          tag: "bg-teal-600 text-white",
+          box: "bg-teal-100/70 border-teal-200 text-teal-950"
+        },
+        amber: {
+          wrap: "from-amber-50 via-yellow-50 to-white border-amber-300",
+          tag: "bg-amber-500 text-amber-950",
+          box: "bg-amber-100/70 border-amber-200 text-amber-950"
+        }
+      };
+
+      const unlockedList = WORDS_DATA.filter((w) => solvedWordIds.has(w.id));
+      grid.innerHTML = unlockedList
+        .map((w) => {
+          const t = cardThemes[w.colorTheme] || cardThemes.teal;
+          return `
+            <article class="anim-pop rounded-3xl border-2 bg-gradient-to-br ${t.wrap} p-5 shadow-md space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-xl ${t.tag}">
+                    #${w.number} · ${w.categoryLabel}
+                  </span>
+                  <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900">
+                    ${w.word}
+                  </h3>
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700">
+                  ${w.status}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 rounded-2xl border ${t.box} p-3">
+                <div>
+                  <div class="text-[10px] uppercase font-extrabold opacity-75">Aktueller Wert</div>
+                  <div class="font-mono text-sm sm:text-base font-extrabold">${w.value}</div>
+                </div>
+                <div class="border-l border-current/15 pl-2.5">
+                  <div class="text-[10px] uppercase font-extrabold opacity-75">Normwert</div>
+                  <div class="font-mono text-xs sm:text-sm font-bold">${w.norm}</div>
+                </div>
+              </div>
+
+              <div class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <p><strong class="text-slate-900">Definition:</strong> ${w.definition}</p>
+                <p><strong class="text-slate-900">Grund für Laboruntersuchung:</strong> ${w.grund}</p>
+                <p><strong class="text-slate-900">Warum relevant:</strong> ${w.relevanz}</p>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // =========================================================================
+    // 6. INTERAKTION & CURSOR-LOGIK
+    // =========================================================================
+    function handleCellClick(r, c) {
+      initAudio();
+      if (r === activeRow && c === activeCol) {
+        toggleDirection();
+      } else {
+        activeRow = r;
+        activeCol = c;
+        const wordsHere = cellWordsMap[r][c] || [];
+        if (wordsHere.length === 1) {
+          activeDirection = wordsHere[0].direction;
+        }
+      }
+      focusHiddenInput();
+      refreshAllViews();
+    }
+
+    function selectWordById(id) {
+      initAudio();
+      const w = WORDS_DATA.find((item) => item.id === id);
+      if (!w) return;
+      activeRow = w.row;
+      activeCol = w.col;
+      activeDirection = w.direction;
+      focusHiddenInput();
+      refreshAllViews();
+    }
+
+    function toggleDirection() {
+      const wordsHere = cellWordsMap[activeRow][activeCol] || [];
+      if (wordsHere.length > 1) {
+        activeDirection = activeDirection === "across" ? "down" : "across";
+      } else if (wordsHere.length === 1) {
+        activeDirection = wordsHere[0].direction;
+      }
+      updateActiveClueBanner();
+      renderGrid();
+      renderClues();
+    }
+
+    function focusHiddenInput() {
+      const inp = document.getElementById("hiddenMobileInput");
+      if (inp) inp.focus({ preventScroll: true });
+    }
+
+    function handleGlobalKeydown(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === " ") {
+        e.preventDefault();
+        toggleDirection();
+        return;
+      }
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        activeDirection = "across";
+        moveCursor(0, 1);
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        activeDirection = "across";
+        moveCursor(0, -1);
+        return;
+      }
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        activeDirection = "down";
+        moveCursor(1, 0);
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        activeDirection = "down";
+        moveCursor(-1, 0);
+        return;
+      }
+
+      if (e.key === "Backspace" || e.key === "Delete") {
+        e.preventDefault();
+        handleBackspace();
+        return;
+      }
+
+      if (/^[a-zA-Z]$/.test(e.key)) {
+        e.preventDefault();
+        inputLetter(e.key.toUpperCase());
+      }
+    }
+
+    function moveCursor(dr, dc) {
+      const nr = activeRow + dr;
+      const nc = activeCol + dc;
+      if (nr >= 0 && nr < GRID_ROWS && nc >= 0 && nc < GRID_COLS && boardSolution[nr][nc]) {
+        activeRow = nr;
+        activeCol = nc;
+      }
+      refreshAllViews();
+    }
+
+    function inputLetter(char) {
+      wrongCells.delete(`${activeRow},${activeCol}`);
+      if (!isCellSolved(activeRow, activeCol)) {
+        boardUser[activeRow][activeCol] = char;
+        playSound("pop");
+      }
+      evaluateWords();
+      advanceCursorInActiveWord();
+      refreshAllViews();
+    }
+
+    function handleBackspace() {
+      wrongCells.delete(`${activeRow},${activeCol}`);
+      if (!isCellSolved(activeRow, activeCol) && boardUser[activeRow][activeCol] !== "") {
+        boardUser[activeRow][activeCol] = "";
+        playSound("erase");
+      } else {
+        const w = getActiveWord();
+        if (w) {
+          const dr = w.direction === "down" ? -1 : 0;
+          const dc = w.direction === "across" ? -1 : 0;
+          const pr = activeRow + dr;
+          const pc = activeCol + dc;
+          if (pr >= 0 && pr < GRID_ROWS && pc >= 0 && pc < GRID_COLS && boardSolution[pr][pc]) {
+            activeRow = pr;
+            activeCol = pc;
+            if (!isCellSolved(activeRow, activeCol)) {
+              boardUser[activeRow][activeCol] = "";
+              playSound("erase");
+            }
+          }
+        }
+      }
+      refreshAllViews();
+    }
+
+    function advanceCursorInActiveWord() {
+      const w = getActiveWord();
+      if (!w) return;
+      const dr = w.direction === "down" ? 1 : 0;
+      const dc = w.direction === "across" ? 1 : 0;
+      const nr = activeRow + dr;
+      const nc = activeCol + dc;
+      if (nr >= 0 && nr < GRID_ROWS && nc >= 0 && nc < GRID_COLS && boardSolution[nr][nc]) {
+        activeRow = nr;
+        activeCol = nc;
+      }
+    }
+
+    // =========================================================================
+    // 7. AUSWERTUNG, JOKER & BELOHNUNGEN
+    // =========================================================================
+    function evaluateWords(isJokerUsed = false) {
+      let newlySolvedCount = 0;
+
+      WORDS_DATA.forEach((w) => {
+        if (solvedWordIds.has(w.id)) return;
+        let complete = true;
+        for (let i = 0; i < w.word.length; i++) {
+          const r = w.direction === "across" ? w.row : w.row + i;
+          const c = w.direction === "across" ? w.col + i : w.col;
+          if (boardUser[r][c] !== w.word[i]) {
+            complete = false;
+            break;
+          }
+        }
+
+        if (complete) {
+          solvedWordIds.add(w.id);
+          newlySolvedCount++;
+          if (!isJokerUsed) {
+            streak += 1;
+            score += 100 + streak * 25;
+          } else {
+            score += 40;
+          }
+          showToast("🎉", `Klasse! „${w.word}“ gelöst & Sammelkarte freigeschaltet!`);
+        }
+      });
+
+      if (newlySolvedCount > 0) {
+        if (solvedWordIds.size === WORDS_DATA.length) {
+          playSound("victory");
+          launchConfetti(160);
+          showToast("🏆", "Fantastisch! Du hast alle 10 Laborparameter geknackt!");
+        } else {
+          playSound("wordSolved");
+          launchConfetti(65);
+        }
+      }
+      updateStatsUI();
+    }
+
+    function checkBoard() {
+      initAudio();
+      wrongCells.clear();
+      let mistakes = 0;
+      let filled = 0;
+
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          if (!boardSolution[r][c]) continue;
+          const val = boardUser[r][c];
+          if (val) {
+            filled++;
+            if (val !== boardSolution[r][c]) {
+              wrongCells.add(`${r},${c}`);
+              mistakes++;
+            }
+          }
+        }
+      }
+
+      if (filled === 0) {
+        showToast("✏️", "Tippe zuerst ein paar Buchstaben ins Rätsel ein!");
+      } else if (mistakes === 0) {
+        playSound("wordSolved");
+        showToast("✅", "Super! Alle bisherigen Buchstaben stimmen exakt!");
+      } else {
+        streak = 0;
+        playSound("error");
+        showToast("🔍", `${mistakes} Buchstabe(n) sind noch nicht richtig (rot markiert).`);
+      }
+      updateStatsUI();
+      renderGrid();
+    }
+
+    function revealLetterJoker() {
+      initAudio();
+      const w = getActiveWord();
+      if (!w) return;
+
+      // Bevorzugt das aktive Feld, sonst das erste noch nicht korrekte Feld im aktiven Wort
+      let targetR = activeRow;
+      let targetC = activeCol;
+      if (boardUser[targetR][targetC] === boardSolution[targetR][targetC]) {
+        for (let i = 0; i < w.word.length; i++) {
+          const r = w.direction === "across" ? w.row : w.row + i;
+          const c = w.direction === "across" ? w.col + i : w.col;
+          if (boardUser[r][c] !== w.word[i]) {
+            targetR = r;
+            targetC = c;
+            break;
+          }
+        }
+      }
+
+      boardUser[targetR][targetC] = boardSolution[targetR][targetC];
+      wrongCells.delete(`${targetR},${targetC}`);
+      score = Math.max(0, score - 15);
+      playSound("pop");
+      evaluateWords(true);
+      refreshAllViews();
+    }
+
+    function revealWordJoker() {
+      initAudio();
+      const w = getActiveWord();
+      if (!w) return;
+
+      for (let i = 0; i < w.word.length; i++) {
+        const r = w.direction === "across" ? w.row : w.row + i;
+        const c = w.direction === "across" ? w.col + i : w.col;
+        boardUser[r][c] = w.word[i];
+        wrongCells.delete(`${r},${c}`);
+      }
+      streak = 0;
+      evaluateWords(true);
+      refreshAllViews();
+    }
+
+    function solveAllWords() {
+      initAudio();
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          if (boardSolution[r][c]) {
+            boardUser[r][c] = boardSolution[r][c];
+          }
+        }
+      }
+      wrongCells.clear();
+      evaluateWords(true);
+      refreshAllViews();
+    }
+
+    function updateStatsUI() {
+      document.getElementById("solvedCounter").textContent = `${solvedWordIds.size} / 10`;
+      document.getElementById("scoreCounter").textContent = score;
+      document.getElementById("streakCounter").textContent = `${streak}x`;
+
+      // Badges aktualisieren
+      const groups = {
+        heart: {
+          ids: [1, 3],
+          activeClass: "rounded-2xl px-3 py-2 border-2 border-rose-400 bg-rose-100 text-rose-950 flex items-center gap-2 shadow-sm transition-all"
+        },
+        muscle: {
+          ids: [2, 4, 5],
+          activeClass: "rounded-2xl px-3 py-2 border-2 border-orange-400 bg-orange-100 text-orange-950 flex items-center gap-2 shadow-sm transition-all"
+        },
+        immune: {
+          ids: [6, 7],
+          activeClass: "rounded-2xl px-3 py-2 border-2 border-teal-400 bg-teal-100 text-teal-950 flex items-center gap-2 shadow-sm transition-all"
+        },
+        lipids: {
+          ids: [8, 9, 10],
+          activeClass: "rounded-2xl px-3 py-2 border-2 border-amber-400 bg-amber-100 text-amber-950 flex items-center gap-2 shadow-sm transition-all"
+        }
+      };
+
+      Object.entries(groups).forEach(([key, cfg]) => {
+        const count = cfg.ids.filter((id) => solvedWordIds.has(id)).length;
+        const total = cfg.ids.length;
+        document.getElementById(`badge-prog-${key}`).textContent = `${count}/${total} Wörter`;
+        const box = document.getElementById(`badge-${key}`);
+        const icon = document.getElementById(`badge-icon-${key}`);
+        if (count === total) {
+          box.className = cfg.activeClass;
+          icon.classList.remove("grayscale");
+        }
+      });
+    }
+
+    function refreshAllViews() {
+      updateActiveClueBanner();
+      renderGrid();
+      renderWordBank();
+      renderClues();
+      renderSolutionWordSlots();
+      renderUnlockedCards();
+    }
+
+    let toastTimeout = null;
+    function showToast(emoji, msg) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastEmoji").textContent = emoji;
+      document.getElementById("toastMessage").textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => banner.classList.add("hidden"), 3400);
+    }
+  </script>
+</body>
+</html>
