@@ -2,12 +2,12 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Labor-Detektiv Kreuzworträtsel – Spielerische Diagnostik</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Labor-Detektiv Kreuzworträtsel – 10 Laborwerte</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -22,13 +22,6 @@
     };
   </script>
   <style>
-    :root {
-      --bg-warm-1: #fff5eb;
-      --bg-warm-2: #ffe4e6;
-      --bg-warm-3: #e0f2fe;
-      --bg-warm-4: #fef9c3;
-    }
-
     body {
       font-family: 'Nunito', sans-serif;
       background: linear-gradient(135deg, #fff5eb 0%, #ffe4ec 32%, #e0f7fa 68%, #fef9c3 100%);
@@ -37,64 +30,67 @@
       overflow-x: hidden;
     }
 
-    /* Fröhliche 3D-Spielkarten-Optik */
+    html {
+      scroll-behavior: smooth;
+    }
+
     .playful-card {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 3px solid #ffffff;
-      box-shadow: 0 12px 28px -6px rgba(244, 63, 94, 0.14), 0 6px 0 0 rgba(203, 213, 225, 0.65);
+      box-shadow: 0 10px 26px -6px rgba(244, 63, 94, 0.14), 0 5px 0 0 rgba(203, 213, 225, 0.65);
     }
 
     .playful-btn {
-      transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
       box-shadow: 0 4px 0 0 rgba(15, 23, 42, 0.16);
+      touch-action: manipulation;
     }
-    .playful-btn:hover {
+    .playful-btn:hover:not(:disabled) {
       transform: translateY(-2px);
     }
-    .playful-btn:active {
+    .playful-btn:active:not(:disabled) {
       transform: translateY(2px);
       box-shadow: 0 1px 0 0 rgba(15, 23, 42, 0.16);
     }
 
-    /* Schwebe-Animationen für Hintergrund-Illustrationen */
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-16px) rotate(4deg); }
+      50% { transform: translateY(-14px) rotate(3deg); }
     }
     @keyframes floatReverse {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(14px) rotate(-5deg); }
+      50% { transform: translateY(12px) rotate(-4deg); }
     }
     @keyframes pulseBeat {
       0%, 100% { transform: scale(1); }
-      15% { transform: scale(1.12); }
-      30% { transform: scale(0.98); }
-      45% { transform: scale(1.08); }
+      18% { transform: scale(1.12); }
+      35% { transform: scale(0.98); }
+      52% { transform: scale(1.08); }
     }
     @keyframes popIn {
-      0% { transform: scale(0.6); opacity: 0; }
-      75% { transform: scale(1.08); opacity: 1; }
+      0% { transform: scale(0.8); opacity: 0; }
+      75% { transform: scale(1.04); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
 
     .anim-float { animation: floatSlow 7s ease-in-out infinite; }
     .anim-float-rev { animation: floatReverse 8.5s ease-in-out infinite; }
     .anim-heartbeat { animation: pulseBeat 2.4s ease-in-out infinite; transform-origin: center; }
-    .anim-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .anim-pop { animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 
-    /* Kreuzworträtsel-Zellen */
+    /* Kreuzworträtsel-Kästchen */
     .cw-cell {
       aspect-ratio: 1 / 1;
-      transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease;
-      user-select: none;
+      position: relative;
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease;
       touch-action: manipulation;
     }
     .cw-cell-active {
       background: #fef08a !important;
       border-color: #f59e0b !important;
-      transform: scale(1.07);
+      transform: scale(1.06);
       z-index: 20;
       box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
     }
@@ -105,129 +101,107 @@
     .cw-cell-solved {
       background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
       border-color: #22c55e !important;
-      color: #14532d !important;
     }
     .cw-cell-wrong {
       background: #ffe4e6 !important;
       border-color: #f43f5e !important;
-      color: #9f1239 !important;
     }
     .cw-cell-bonus {
       background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
       border-color: #f59e0b;
     }
 
-    /* Konfetti Canvas */
+    .cw-input {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: center;
+      text-transform: uppercase;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 0;
+      margin: 0;
+      caret-color: #e11d48;
+      border-radius: 0.375rem;
+    }
+    .cw-cell-solved .cw-input {
+      color: #14532d;
+    }
+    .cw-cell-wrong .cw-input {
+      color: #9f1239;
+    }
+
     #confettiCanvas {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 60;
     }
-
-    /* Smooth Anchor Scroll & Mobile Keyboard Keys */
-    html {
-      scroll-behavior: smooth;
-    }
-    .mobile-key {
-      touch-action: manipulation;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .mobile-key:active {
-      transform: scale(0.92);
-      background-color: #fde68a;
-    }
   </style>
 </head>
-<body class="min-h-screen relative selection:bg-amber-300 selection:text-slate-900 pb-20 lg:pb-10">
+<body class="min-h-screen relative selection:bg-amber-300 selection:text-slate-900 pb-10">
 
-  <!-- Konfetti-Leinwand für Belohnungen -->
+  <!-- Konfetti-Canvas für Belohnungen -->
   <canvas id="confettiCanvas"></canvas>
 
   <!-- ======================================================================= -->
-  <!-- REICHHALTIGE ILLUSTRIERTE SVG-HINTERGRUNDSZENEN (BUNT & LEBENDIG)       -->
+  <!-- ILLUSTRIERTE SVG-HINTERGRUNDSZENEN                                      -->
   <!-- ======================================================================= -->
   <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-    <!-- Sonnige Farbkleckse im Hintergrund -->
     <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-gradient-to-br from-rose-300/45 to-amber-200/45 blur-3xl"></div>
     <div class="absolute top-1/3 -right-28 w-[28rem] h-[28rem] rounded-full bg-gradient-to-br from-teal-300/45 to-sky-300/45 blur-3xl"></div>
     <div class="absolute -bottom-24 left-1/4 w-[30rem] h-[30rem] rounded-full bg-gradient-to-br from-violet-300/40 to-amber-200/45 blur-3xl"></div>
 
-    <!-- Illustration 1: Fröhliches Herz mit Stethoskop-Welle (Oben Links) -->
-    <svg class="absolute top-16 left-4 sm:left-10 w-28 sm:w-36 h-28 sm:h-36 opacity-80 anim-float" viewBox="0 0 160 160">
+    <!-- Herz mit EKG-Welle -->
+    <svg class="absolute top-16 left-3 sm:left-10 w-24 sm:w-36 h-24 sm:h-36 opacity-80 anim-float" viewBox="0 0 160 160">
       <circle cx="80" cy="80" r="70" fill="#ffe4e6" stroke="#fda4af" stroke-width="3" stroke-dasharray="8 6" />
       <path class="anim-heartbeat" d="M80 118 C80 118 36 88 36 58 C36 42 49 32 63 32 C72 32 77 37 80 43 C83 37 88 32 97 32 C111 32 124 42 124 58 C124 88 80 118 80 118 Z" fill="#fb7185" stroke="#e11d48" stroke-width="3.5" />
-      <!-- Fröhliches Gesicht im Herz -->
       <circle cx="67" cy="64" r="3.5" fill="#fff" />
       <circle cx="93" cy="64" r="3.5" fill="#fff" />
       <path d="M72 74 Q80 82 88 74" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" />
-      <!-- EKG-Linie -->
       <path d="M22 92 L50 92 L58 76 L68 106 L78 82 L86 92 L138 92" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
 
-    <!-- Illustration 2: Bunte Reagenzgläser & Blubberblasen (Oben Rechts) -->
-    <svg class="absolute top-20 right-4 sm:right-12 w-28 sm:w-40 h-28 sm:h-40 opacity-85 anim-float-rev" viewBox="0 0 180 180">
+    <!-- Reagenzgläser -->
+    <svg class="absolute top-20 right-3 sm:right-12 w-24 sm:w-40 h-24 sm:h-40 opacity-85 anim-float-rev" viewBox="0 0 180 180">
       <circle cx="90" cy="95" r="72" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="3" />
-      <!-- Reagenzglas 1 (Türkis) -->
       <g transform="rotate(-14 68 95)">
         <rect x="54" y="42" width="28" height="94" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="3.5" />
         <path d="M56 82 L80 82 L80 120 A12 12 0 0 1 56 120 Z" fill="#2dd4bf" />
         <rect x="49" y="37" width="38" height="8" rx="4" fill="#38bdf8" stroke="#0284c7" stroke-width="2.5" />
-        <circle cx="64" cy="96" r="3" fill="#fff" opacity="0.8" />
-        <circle cx="72" cy="108" r="2.5" fill="#fff" opacity="0.8" />
       </g>
-      <!-- Reagenzglas 2 (Sonnengelb / Koralle) -->
       <g transform="rotate(12 114 95)">
         <rect x="100" y="46" width="28" height="90" rx="14" fill="#ffffff" stroke="#d97706" stroke-width="3.5" />
         <path d="M102 88 L126 88 L126 120 A12 12 0 0 1 102 120 Z" fill="#fbbf24" />
         <rect x="95" y="41" width="38" height="8" rx="4" fill="#fb923c" stroke="#d97706" stroke-width="2.5" />
-        <circle cx="112" cy="102" r="3" fill="#fff" opacity="0.85" />
       </g>
-      <!-- Funkelnde Sterne -->
       <path d="M90 20 L93 29 L102 32 L93 35 L90 44 L87 35 L78 32 L87 29 Z" fill="#f59e0b" />
-      <circle cx="42" cy="48" r="5" fill="#fb7185" />
-      <circle cx="144" cy="54" r="4.5" fill="#a78bfa" />
     </svg>
 
-    <!-- Illustration 3: Mikroskop & Leukozyten-Freunde (Unten Links) -->
-    <svg class="absolute bottom-8 left-4 sm:left-10 w-32 sm:w-44 h-32 sm:h-44 opacity-85 anim-float-rev" viewBox="0 0 180 180">
+    <!-- Mikroskop -->
+    <svg class="absolute bottom-8 left-3 sm:left-10 w-28 sm:w-44 h-28 sm:h-44 opacity-85 anim-float-rev" viewBox="0 0 180 180">
       <circle cx="90" cy="95" r="72" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="3" />
-      <!-- Mikroskop -->
       <rect x="50" y="136" width="80" height="14" rx="7" fill="#7c3aed" />
       <path d="M106 136 C126 122 126 84 104 68" fill="none" stroke="#8b5cf6" stroke-width="11" stroke-linecap="round" />
       <rect x="74" y="42" width="18" height="44" rx="6" transform="rotate(-24 83 64)" fill="#38bdf8" stroke="#0369a1" stroke-width="3" />
       <rect x="58" y="106" width="44" height="8" rx="4" fill="#f59e0b" />
-      <!-- Süßer Leukozyt (weiße Blutzelle) -->
       <circle cx="46" cy="66" r="18" fill="#ffffff" stroke="#38bdf8" stroke-width="3" />
       <circle cx="41" cy="64" r="2.5" fill="#0f172a" />
       <circle cx="51" cy="64" r="2.5" fill="#0f172a" />
       <path d="M42 71 Q46 75 50 71" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" />
     </svg>
-
-    <!-- Illustration 4: Starke Muskelzelle & Rote Blutkörperchen (Unten Rechts) -->
-    <svg class="absolute bottom-8 right-4 sm:right-12 w-32 sm:w-44 h-32 sm:h-44 opacity-85 anim-float" viewBox="0 0 180 180">
-      <circle cx="90" cy="95" r="72" fill="#fef3c7" stroke="#fcd34d" stroke-width="3" />
-      <!-- Fröhlicher Bizeps / Muskel-Symbol -->
-      <path d="M52 114 C44 92 60 68 82 74 C92 56 122 60 124 84 C126 108 106 124 82 124 L62 124 C56 124 53 119 52 114 Z" fill="#fb923c" stroke="#ea580c" stroke-width="3.5" />
-      <!-- Rote Blutkörperchen -->
-      <ellipse cx="128" cy="48" rx="16" ry="11" transform="rotate(-20 128 48)" fill="#f43f5e" stroke="#be123c" stroke-width="2.5" />
-      <ellipse cx="128" cy="48" rx="7" ry="4" transform="rotate(-20 128 48)" fill="#fda4af" />
-      <ellipse cx="48" cy="54" rx="13" ry="9" transform="rotate(18 48 54)" fill="#fb7185" stroke="#be123c" stroke-width="2" />
-      <!-- Sterne -->
-      <path d="M138 118 L141 125 L148 128 L141 131 L138 138 L135 131 L128 128 L135 125 Z" fill="#10b981" />
-    </svg>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- HAUPT-APP CONTAINER                                                     -->
+  <!-- HAUPT-APP                                                               -->
   <!-- ======================================================================= -->
   <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-4 sm:space-y-5">
 
-    <!-- ===================================================================== -->
-    <!-- KOPFZEILE MIT SPIEL-STATUS, PUNKTEN, STREAK & SOUND-SCHALTER          -->
-    <!-- ===================================================================== -->
-    <header class="playful-card rounded-3xl px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
+    <!-- KOPFZEILE -->
+    <header class="playful-card rounded-3xl px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-rose-500 via-orange-400 to-amber-400 flex items-center justify-center text-white shadow-md shrink-0">
           <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -235,7 +209,7 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <h1 class="font-display text-lg sm:text-2xl lg:text-3xl font-bold text-slate-800 tracking-tight leading-tight">
               Labor-Detektiv Kreuzworträtsel
             </h1>
@@ -243,47 +217,43 @@
               10 Laborwerte
             </span>
           </div>
-          <p class="text-xs sm:text-sm font-semibold text-slate-600 truncate">
-            Knacke alle 10 Begriffe &amp; das Lösungswort!
+          <p class="text-xs sm:text-sm font-semibold text-slate-600">
+            Löse alle 10 Parameter &amp; knacke das Lösungswort!
           </p>
         </div>
       </div>
 
-      <!-- Gamification-Leiste: Gelöst, Punkte, Combo-Streak, Sound -->
+      <!-- Status-Badges -->
       <div class="grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-3">
-        <!-- Fortschritt -->
-        <div class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl bg-emerald-100 border-2 border-emerald-300 flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
-          <span class="text-base sm:text-lg" aria-hidden="true">&#127942;</span>
+        <div class="px-2.5 sm:px-3.5 py-1.5 rounded-2xl bg-emerald-100 border-2 border-emerald-300 flex items-center justify-center gap-1.5">
+          <span class="text-base" aria-hidden="true">&#127942;</span>
           <div>
-            <div class="text-[9px] sm:text-[10px] uppercase font-extrabold text-emerald-700 leading-none">Gelöst</div>
-            <div id="solvedCounter" class="font-display text-xs sm:text-lg font-bold text-emerald-950 leading-tight">0/10</div>
+            <div class="text-[9px] uppercase font-extrabold text-emerald-700 leading-none">Gelöst</div>
+            <div id="solvedCounter" class="font-display text-xs sm:text-base font-bold text-emerald-950">0/10</div>
           </div>
         </div>
 
-        <!-- Punkte -->
-        <div class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
-          <span class="text-base sm:text-lg" aria-hidden="true">&#11088;</span>
+        <div class="px-2.5 sm:px-3.5 py-1.5 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center gap-1.5">
+          <span class="text-base" aria-hidden="true">&#11088;</span>
           <div>
-            <div class="text-[9px] sm:text-[10px] uppercase font-extrabold text-amber-700 leading-none">Punkte</div>
-            <div id="scoreCounter" class="font-display text-xs sm:text-lg font-bold text-amber-950 leading-tight">0</div>
+            <div class="text-[9px] uppercase font-extrabold text-amber-700 leading-none">Punkte</div>
+            <div id="scoreCounter" class="font-display text-xs sm:text-base font-bold text-amber-950">0</div>
           </div>
         </div>
 
-        <!-- Combo-Streak -->
-        <div class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl bg-rose-100 border-2 border-rose-300 flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
-          <span class="text-base sm:text-lg" aria-hidden="true">&#128293;</span>
+        <div class="px-2.5 sm:px-3.5 py-1.5 rounded-2xl bg-rose-100 border-2 border-rose-300 flex items-center justify-center gap-1.5">
+          <span class="text-base" aria-hidden="true">&#128293;</span>
           <div>
-            <div class="text-[9px] sm:text-[10px] uppercase font-extrabold text-rose-700 leading-none">Combo</div>
-            <div id="streakCounter" class="font-display text-xs sm:text-lg font-bold text-rose-950 leading-tight">0x</div>
+            <div class="text-[9px] uppercase font-extrabold text-rose-700 leading-none">Combo</div>
+            <div id="streakCounter" class="font-display text-xs sm:text-base font-bold text-rose-950">0x</div>
           </div>
         </div>
 
-        <!-- Sound-Toggle -->
         <button
-          id="soundToggleBtn"
+          type="button"
           onclick="toggleSound()"
-          class="playful-btn px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5"
-          title="Sound-Effekte ein-/ausschalten"
+          class="playful-btn px-2.5 sm:px-3.5 py-2 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5"
+          title="Ton ein-/ausschalten"
         >
           <span id="soundIcon">&#128266;</span>
           <span id="soundLabel" class="hidden sm:inline">Ton an</span>
@@ -291,88 +261,35 @@
       </div>
     </header>
 
-    <!-- ===================================================================== -->
-    <!-- HANDY SCHNELL-NAVIGATION (TABS FÜR KOMPAKTE ÜBERSICHT)                -->
-    <!-- ===================================================================== -->
-    <nav class="sticky top-2 z-30 lg:hidden playful-card rounded-2xl p-1.5 grid grid-cols-4 gap-1 text-center shadow-lg" aria-label="Handy Schnellnavigation">
-      <a href="#section-grid" class="py-2 px-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-[11px] leading-tight flex flex-col items-center justify-center gap-0.5">
-        <span>&#129513;</span>
-        <span>Rätsel</span>
-      </a>
-      <a href="#section-wordbank" class="py-2 px-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-extrabold text-[11px] leading-tight flex flex-col items-center justify-center gap-0.5">
+    <!-- HANDY SCHNELL-NAVIGATION -->
+    <nav class="sticky top-2 z-30 lg:hidden playful-card rounded-2xl p-1.5 grid grid-cols-4 gap-1 text-center shadow-lg" aria-label="Schnellnavigation">
+      <a href="#section-wordbank" class="py-1.5 px-1 rounded-xl bg-sky-100 text-sky-950 font-extrabold text-[11px] flex flex-col items-center">
         <span>&#127919;</span>
         <span>Begriffe</span>
       </a>
-      <a href="#section-clues" class="py-2 px-1 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-950 font-extrabold text-[11px] leading-tight flex flex-col items-center justify-center gap-0.5">
+      <a href="#section-grid" class="py-1.5 px-1 rounded-xl bg-amber-100 text-amber-950 font-extrabold text-[11px] flex flex-col items-center">
+        <span>&#129513;</span>
+        <span>Rätsel</span>
+      </a>
+      <a href="#section-clues" class="py-1.5 px-1 rounded-xl bg-rose-100 text-rose-950 font-extrabold text-[11px] flex flex-col items-center">
         <span>&#10067;</span>
         <span>Fragen 1–10</span>
       </a>
-      <a href="#section-cards" class="py-2 px-1 rounded-xl bg-violet-100 hover:bg-violet-200 text-violet-950 font-extrabold text-[11px] leading-tight flex flex-col items-center justify-center gap-0.5">
+      <a href="#section-cards" class="py-1.5 px-1 rounded-xl bg-violet-100 text-violet-950 font-extrabold text-[11px] flex flex-col items-center">
         <span>&#127183;</span>
         <span>Karten</span>
       </a>
     </nav>
 
-    <!-- ===================================================================== -->
-    <!-- SAMMEL-BADGES / STICKER-LEISTE (4 ORGANSYSTEME)                       -->
-    <!-- ===================================================================== -->
-    <section class="playful-card rounded-3xl px-4 sm:px-6 py-3.5">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <span class="text-lg" aria-hidden="true">&#127894;</span>
-          <span class="font-display text-sm sm:text-base font-bold text-slate-800">
-            Detektiv-Abzeichen:
-          </span>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1 max-w-3xl">
-          <div id="badge-heart" class="rounded-2xl px-3 py-2 border-2 border-slate-200 bg-slate-100/80 text-slate-400 flex items-center gap-2 transition-all">
-            <span class="text-xl grayscale" id="badge-icon-heart">&#10084;&#65039;</span>
-            <div>
-              <div class="text-xs font-extrabold leading-tight">Herz-Profi</div>
-              <div id="badge-prog-heart" class="text-[10px] font-bold">0/2 Wörter</div>
-            </div>
-          </div>
-
-          <div id="badge-muscle" class="rounded-2xl px-3 py-2 border-2 border-slate-200 bg-slate-100/80 text-slate-400 flex items-center gap-2 transition-all">
-            <span class="text-xl grayscale" id="badge-icon-muscle">&#128170;</span>
-            <div>
-              <div class="text-xs font-extrabold leading-tight">Muskel-Scout</div>
-              <div id="badge-prog-muscle" class="text-[10px] font-bold">0/3 Wörter</div>
-            </div>
-          </div>
-
-          <div id="badge-immune" class="rounded-2xl px-3 py-2 border-2 border-slate-200 bg-slate-100/80 text-slate-400 flex items-center gap-2 transition-all">
-            <span class="text-xl grayscale" id="badge-icon-immune">&#128737;&#65039;</span>
-            <div>
-              <div class="text-xs font-extrabold leading-tight">Immun-Wächter</div>
-              <div id="badge-prog-immune" class="text-[10px] font-bold">0/2 Wörter</div>
-            </div>
-          </div>
-
-          <div id="badge-lipids" class="rounded-2xl px-3 py-2 border-2 border-slate-200 bg-slate-100/80 text-slate-400 flex items-center gap-2 transition-all">
-            <span class="text-xl grayscale" id="badge-icon-lipids">&#129656;</span>
-            <div>
-              <div class="text-xs font-extrabold leading-tight">Gefäß-Experte</div>
-              <div id="badge-prog-lipids" class="text-[10px] font-bold">0/3 Wörter</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- AKTIVER HINWEIS-BANNER + JOKER- & STEUER-BUTTONS                      -->
-    <!-- ===================================================================== -->
-    <section class="playful-card rounded-3xl p-3.5 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
-      <!-- Aktueller Hinweis -->
-      <div class="flex-1 rounded-2xl bg-gradient-to-r from-amber-100 via-yellow-50 to-orange-100 border-2 border-amber-300 px-3.5 sm:px-4 py-2.5 sm:py-3">
+    <!-- AKTUELLER HINWEIS + HILFS-BUTTONS -->
+    <section class="playful-card rounded-3xl p-3.5 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex-1 rounded-2xl bg-gradient-to-r from-amber-100 via-yellow-50 to-orange-100 border-2 border-amber-300 px-3.5 sm:px-4 py-2.5">
         <div class="flex flex-wrap items-center gap-2 mb-1">
           <span id="activeClueBadge" class="font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950">
             FRAGE #1
           </span>
           <span id="activeClueMeta" class="text-xs font-bold text-amber-800">
-            Aktueller Wert: 2,5 ng/ml | Norm: &lt; 0,1 ng/ml
+            Messwert: 2,5 ng/ml | Norm: &lt; 0,1 ng/ml
           </span>
         </div>
         <p id="activeClueText" class="text-xs sm:text-base font-bold text-slate-800 leading-snug">
@@ -380,33 +297,30 @@
         </p>
       </div>
 
-      <!-- Bunte Action-Buttons -->
       <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
-        <button onclick="checkBoard()" class="playful-btn px-3 sm:px-3.5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+        <button type="button" onclick="checkBoard()" class="playful-btn px-3 sm:px-3.5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
           <span>&#9989;</span>
           <span>Prüfen</span>
         </button>
 
-        <button onclick="revealLetterJoker()" class="playful-btn px-3 sm:px-3.5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+        <button type="button" onclick="revealLetterJoker()" class="playful-btn px-3 sm:px-3.5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
           <span>&#128161;</span>
-          <span>Buchstabe</span>
+          <span>1 Buchstabe</span>
         </button>
 
-        <button onclick="revealWordJoker()" class="playful-btn px-3 sm:px-3.5 py-2.5 rounded-2xl bg-violet-500 hover:bg-violet-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+        <button type="button" onclick="revealWordJoker()" class="playful-btn px-3 sm:px-3.5 py-2.5 rounded-2xl bg-violet-500 hover:bg-violet-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
           <span>&#129668;</span>
-          <span>Wort-Joker</span>
+          <span>Wort lösen</span>
         </button>
 
-        <button onclick="solveAllWords()" class="playful-btn px-3 sm:px-3.5 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+        <button type="button" onclick="solveAllWords()" class="playful-btn px-3 sm:px-3.5 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
           <span>&#127775;</span>
           <span>Alles lösen</span>
         </button>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- SICHTBARE WORT-OPTIONEN (WORTBANK ZUM ANKLICKEN)                      -->
-    <!-- ===================================================================== -->
+    <!-- WORT-OPTIONEN (WORTBANK) -->
     <section id="section-wordbank" class="scroll-mt-20 playful-card rounded-3xl p-3.5 sm:p-5 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -420,82 +334,62 @@
         </span>
       </div>
       <div id="wordBankContainer" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
-        <!-- Dynamisch per JS gerendert -->
+        <!-- Per JS gerendert -->
       </div>
     </section>
 
-    <!--Toast-Nachricht (ersetzt alert) -->
-    <div id="toastBanner" class="hidden fixed top-16 sm:bottom-5 sm:top-auto left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-4 py-3 rounded-2xl bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-xl border-2 border-amber-300 flex items-center gap-2.5 anim-pop">
+    <!-- Toast-Benachrichtigung -->
+    <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-4 py-3 rounded-2xl bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-xl border-2 border-amber-300 flex items-center gap-2.5 anim-pop">
       <span id="toastEmoji">&#10024;</span>
       <span id="toastMessage"></span>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- HAUPTBEREICH: KREUZWORTRÄTSEL + LÖSUNGSWORT (LINKS) & FRAGEN (RECHTS)  -->
-    <!-- ===================================================================== -->
+    <!-- HAUPTBEREICH: RÄTSEL-GITTER + LÖSUNGSWORT (LINKS) & FRAGEN (RECHTS) -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 
-      <!-- Linke Spalte (7/12): Interaktives Kreuzworträtsel-Brett & Lösungswort-Leiste -->
-      <div id="section-grid" class="scroll-mt-20 xl:col-span-7 playful-card rounded-3xl p-3 sm:p-6 flex flex-col items-center space-y-3.5 sm:space-y-4">
+      <!-- Linke Spalte (7/12): Kreuzworträtsel & Lösungswort -->
+      <div id="section-grid" class="scroll-mt-20 xl:col-span-7 playful-card rounded-3xl p-3 sm:p-6 flex flex-col items-center space-y-4">
         <div class="w-full flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="font-display text-base sm:text-lg font-bold text-slate-800">Rätsel-Spielfeld</span>
             <span class="text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
               Gold ①–⑩ = Lösungswort
             </span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button onclick="adjustGridZoom(-1)" class="lg:hidden px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-xs" title="Rätsel verkleinern">A-</button>
-            <button onclick="adjustGridZoom(1)" class="lg:hidden px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-xs" title="Rätsel vergrößern">A+</button>
-            <span class="hidden sm:inline text-xs font-semibold text-slate-500">
-              <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono">Leertaste</kbd> wechselt Richtung
-            </span>
+            <button type="button" onclick="adjustGridZoom(-1)" class="px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-xs" title="Verkleinern">A-</button>
+            <button type="button" onclick="adjustGridZoom(1)" class="px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-xs" title="Vergrößern">A+</button>
           </div>
         </div>
 
-        <!-- Verstecktes Eingabefeld für zuverlässige Mobil- & Desktop-Tastatur -->
-        <input
-          id="hiddenMobileInput"
-          type="text"
-          inputmode="text"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="characters"
-          spellcheck="false"
-          class="sr-only"
-          aria-label="Buchstabeneingabe"
-        />
-
-        <!-- Das 16x16 Kreuzworträtsel-Gitter (auf Handy horizontal wischbar mit Touch-Zellen) -->
-        <div id="gridScrollContainer" class="w-full overflow-x-auto pb-2 flex justify-start sm:justify-center">
+        <!-- 16 Spalten x 19 Zeilen Gitter (horizontal scrollbar auf kleinen Displays) -->
+        <div class="w-full overflow-x-auto pb-2 flex justify-start sm:justify-center">
           <div
             id="crosswordGrid"
             class="grid gap-1 p-2 sm:p-3 rounded-2xl bg-gradient-to-br from-sky-100/90 via-rose-50/90 to-amber-100/90 border-2 border-white shadow-inner shrink-0"
-            style="grid-template-columns: repeat(16, 30px);"
           >
-            <!-- Wird per JS generiert -->
+            <!-- Per JS generiert -->
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-[11px] sm:text-xs font-bold text-slate-600">
+        <!-- Legende -->
+        <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] sm:text-xs font-bold text-slate-600">
           <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-yellow-200 border border-amber-500 inline-block"></span> Aktiv</span>
           <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-sky-100 border border-sky-400 inline-block"></span> Wort</span>
           <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-200 border border-amber-500 inline-block"></span> Lösung ①–⑩</span>
           <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-200 border border-emerald-500 inline-block"></span> Gelöst</span>
         </div>
 
-        <!-- ================================================================= -->
-        <!-- FINALES LÖSUNGSWORT-BANNER (① BIS ⑩ -> HERZMUSKEL)                -->
-        <!-- ================================================================= -->
-        <div id="solutionWordBox" class="w-full rounded-3xl bg-gradient-to-r from-amber-100 via-rose-100 to-violet-100 border-2 border-amber-300 p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-inner">
+        <!-- FINALES LÖSUNGSWORT: HERZMUSKEL -->
+        <div class="w-full rounded-3xl bg-gradient-to-r from-amber-100 via-rose-100 to-violet-100 border-2 border-amber-300 p-3.5 sm:p-5 space-y-3 shadow-inner">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-xl" aria-hidden="true">&#128273;</span>
               <h3 class="font-display text-sm sm:text-lg font-bold text-slate-900">
-                Gesuchtes Lösungswort (10 Buchstaben)
+                Lösungswort (10 Buchstaben)
               </h3>
             </div>
-            <span id="solutionWordStatus" class="text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3 py-1 rounded-full bg-white/90 text-amber-900 border border-amber-300">
+            <span id="solutionWordStatus" class="text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full bg-white/90 text-amber-900 border border-amber-300">
               Sammle ① bis ⑩!
             </span>
           </div>
@@ -504,13 +398,13 @@
             <!-- 10 Lösungsfelder per JS -->
           </div>
 
-          <p id="solutionWordHint" class="text-xs font-semibold text-slate-700 text-center">
-            Hinweis zum Lösungswort: Zentrales Organ-Gewebe, auf dessen akute Schädigung Troponin I, CK-MB und Myoglobin hinweisen.
+          <p class="text-xs font-semibold text-slate-700 text-center">
+            Hinweis: Zentrales Organ-Gewebe, auf dessen akute Schädigung Troponin I, CK-MB und Myoglobin hinweisen.
           </p>
         </div>
       </div>
 
-      <!-- Rechte Spalte (5/12): Einheitliche Fragenliste (ohne Waagerecht/Senkrecht-Trennung) -->
+      <!-- Rechte Spalte (5/12): Einheitliche Fragenliste #1 bis #10 -->
       <div id="section-clues" class="scroll-mt-20 xl:col-span-5 playful-card rounded-3xl p-3.5 sm:p-5">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2">
@@ -523,15 +417,13 @@
           </div>
           <span class="text-[11px] sm:text-xs font-bold text-slate-500">Antippen zum Wählen</span>
         </div>
-        <div id="allCluesList" class="space-y-2.5 max-h-[540px] sm:max-h-[680px] overflow-y-auto pr-1">
+        <div id="allCluesList" class="space-y-2.5 max-h-[560px] sm:max-h-[700px] overflow-y-auto pr-1">
           <!-- Alle 10 Fragen einheitlich per JS -->
         </div>
       </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- FREIGESCHALTETE LÖSUNGS-SAMMELKARTEN (KLINISCHES WISSEN)              -->
-    <!-- ===================================================================== -->
+    <!-- FREIGESCHALTETE WISSENS-SAMMELKARTEN -->
     <section id="section-cards" class="scroll-mt-20 playful-card rounded-3xl p-4 sm:p-6 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div class="flex items-center gap-2.5">
@@ -541,7 +433,7 @@
               Freigeschaltete Labor-Sammelkarten
             </h2>
             <p class="text-xs sm:text-sm font-semibold text-slate-600">
-              Jedes gelöste Wort schaltet hier seine bunte Erklärungs-Karte mit Messwert, Normwert, Definition, Untersuchungsgrund und Relevanz frei!
+              Jedes gelöste Wort schaltet hier seine Wissens-Karte mit Messwert, Normwert, Definition, Untersuchungsgrund und Relevanz frei.
             </p>
           </div>
         </div>
@@ -551,36 +443,417 @@
       </div>
 
       <div id="unlockedCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Platzhalter solange noch kein Wort gelöst wurde -->
+        <!-- Dynamisch per JS -->
       </div>
     </section>
 
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- FIXIERTE HANDY-AKTIONSLEISTE (IMMER GRIFFBEREIT AUF SMARTPHONES)         -->
-  <!-- ======================================================================= -->
-  <!-- FIXIERTE HANDY-AKTIONSLEISTE (SCHLANK, OHNE VIRTUELLE TASTATUR)         -->
-  <!-- ======================================================================= -->
-  <div class="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 backdrop-blur-md border-t-2 border-amber-300 shadow-[0_-8px_24px_rgba(15,23,42,0.12)] px-2.5 py-2">
-    <!-- Aktuelle Frage kompakt + Direkt-Aktionen -->
-    <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-1.5 min-w-0">
-        <button onclick="cycleClue(-1)" class="mobile-key w-7 h-7 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 font-extrabold text-xs shrink-0" aria-label="Vorherige Frage">&#9664;</button>
-        <span id="stickyClueTag" class="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-400 text-amber-950 shrink-0">#1</span>
-        <p id="stickyClueShort" class="text-[11px] font-bold text-slate-800 truncate">
-          Spezifisches Strukturprotein der Herzmuskelzellen
-        </p>
-        <button onclick="cycleClue(1)" class="mobile-key w-7 h-7 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 font-extrabold text-xs shrink-0" aria-label="Nächste Frage">&#9654;</button>
-      </div>
-      <a href="#section-wordbank" class="shrink-0 px-2.5 py-1 rounded-xl bg-sky-500 text-white font-extrabold text-[11px] shadow-sm">
-        Wort wählen
-      </a>
-    </div>
-  </div>
-
   <script>
-// ... existing code ... -->
+    // =========================================================================
+    // 1. 100% MATHEMATISCH VERIFIZIERTES 16x19 KREUZWORTRÄTSEL (x=0..15, y=0..18)
+    // =========================================================================
+    const GRID_COLS = 16; // x: 0..15
+    const GRID_ROWS = 19; // y: 0..18
+
+    const WORDS_DATA = [
+      {
+        id: 1,
+        number: 1,
+        word: "TROPONINI",
+        displayLabel: "TROPONIN I",
+        direction: "down",
+        x: 6,
+        y: 4,
+        category: "heart",
+        categoryLabel: "Herz & Muskel",
+        colorTheme: "rose",
+        value: "2,5 ng/ml",
+        norm: "< 0,1 ng/ml",
+        status: "Deutlich erhöht (25-fach)",
+        clue: "Spezifisches Strukturprotein der Herzmuskelzellen (hier 2,5 ng/ml statt < 0,1 ng/ml).",
+        definition: "Ein Strukturprotein der Herzmuskelzellen, das bei einer Schädigung dieser Zellen ins Blut freigesetzt wird.",
+        grund: "Abklärung eines Verdachts auf eine Herzmuskelschädigung, insbesondere bei Brustschmerzen, Luftnot oder EKG-Veränderungen.",
+        relevanz: "Ein deutlich erhöhter Wert wie hier weist stark auf eine akute oder subakute Herzmuskelzellschädigung hin (z. B. Herzinfarkt, Myokarditis oder starke hämodynamische Belastung des Herzens) und macht eine rasche kardiologische bzw. stationäre Abklärung erforderlich."
+      },
+      {
+        id: 2,
+        number: 2,
+        word: "KREATINKINASE",
+        displayLabel: "KREATINKINASE (CK)",
+        direction: "across",
+        x: 2,
+        y: 4,
+        category: "muscle",
+        categoryLabel: "Herz & Muskel",
+        colorTheme: "orange",
+        value: "max. 3454 U/l",
+        norm: "24 – 195 U/l",
+        status: "Stark erhöht (17,7-fach)",
+        clue: "Zentrales Muskel-Energiestoffwechsel-Enzym, hier massiv auf max. 3454 U/l gestiegen.",
+        definition: "Ein Enzym, das vor allem in Skelettmuskulatur, Herzmuskulatur und in geringerem Maße im Gehirn vorkommt und für den Energiestoffwechsel der Zellen wichtig ist.",
+        grund: "Nachweis und Verlaufskontrolle von Muskelzellschädigungen (z. B. nach Stürzen, extremer körperlicher Anstrengung, Medikamenteneinflüssen oder Herzbeschwerden).",
+        relevanz: "Werte weit über dem Referenzbereich zeigen einen erheblichen Zellzerfall im Muskelgewebe an. Sehr hohe CK-Werte können zudem die Nieren belasten (z. B. bei ausgeprägter Skelettmuskelschädigung/Rhabdomyolyse)."
+      },
+      {
+        id: 3,
+        number: 3,
+        word: "CKMB",
+        displayLabel: "CK-MB",
+        direction: "down",
+        x: 9,
+        y: 3,
+        category: "heart",
+        categoryLabel: "Herz & Muskel",
+        colorTheme: "rose",
+        value: "max. 430",
+        norm: "< 24 U/l",
+        status: "Stark erhöht (17,9-fach)",
+        clue: "Herznahe Untereinheit der Kreatinkinase (max. 430, Norm < 24 U/l).",
+        definition: "Eine bestimmte Untereinheit der Kreatinkinase, die relativ stark im Herzmuskel angereichert ist, aber auch in der Skelettmuskulatur vorkommt.",
+        grund: "Ergänzende Beurteilung bei Verdacht auf eine Herzmuskelschädigung oder zur Einordnung erhöhter Gesamt-CK-Werte.",
+        relevanz: "Ein starker Anstieg unterstützt den Hinweis auf eine Herzmuskelbeteiligung, muss aber immer im Zusammenspiel mit Troponin I und Gesamt-CK bewertet werden, da auch massive Skelettmuskelschäden CK-MB erhöhen können."
+      },
+      {
+        id: 4,
+        number: 4,
+        word: "MYOGLOBIN",
+        displayLabel: "MYOGLOBIN",
+        direction: "down",
+        x: 8,
+        y: 10,
+        category: "muscle",
+        categoryLabel: "Herz & Muskel",
+        colorTheme: "orange",
+        value: "max. 1117",
+        norm: "< 70 Mikrogramm/l",
+        status: "Stark erhöht (16-fach)",
+        clue: "Eisenhaltiges Sauerstoffbindungsprotein in Herz- und Skelettmuskelzellen (max. 1117).",
+        definition: "Ein eisenhaltiges Sauerstoffbindungsprotein in Herz- und Skelettmuskelzellen.",
+        grund: "Früher Nachweis von Muskelgewebeschädigungen, da Myoglobin nach einer Schädigung oft sehr rasch ins Blut übertritt und auch über die Nieren ausgeschieden wird.",
+        relevanz: "Der stark erhöhte Wert bestätigt eine deutliche Muskelzellfreisetzung. Hohe Myoglobinmengen können bei ausgeprägter Muskelzerstörung eine Gefahr für die Nierenfunktion darstellen."
+      },
+      {
+        id: 5,
+        number: 5,
+        word: "LDH",
+        displayLabel: "LDH",
+        direction: "down",
+        x: 7,
+        y: 8,
+        category: "muscle",
+        categoryLabel: "Herz & Muskel",
+        colorTheme: "orange",
+        value: "884 U/l",
+        norm: "< 248 U/l",
+        status: "Erhöht (3,6-fach)",
+        clue: "Unspezifisches Zellschädigungs-Enzym (Laktatdehydrogenase, 884 U/l).",
+        definition: "Ein Enzym, das in fast allen Körperzellen (u. a. Herz, Muskeln, Leber, Nieren, Blutzellen) am Energiestoffwechsel beteiligt ist.",
+        grund: "Allgemeine Suche nach Zellschädigungen oder Gewebezerfall sowie Verlaufsbeurteilung bei verschiedenen Organ- oder Blutprozessen.",
+        relevanz: "Da LDH in vielen Geweben vorkommt, ist es unspezifisch, passt im Gesamtbild mit CK und Myoglobin aber gut zu einer ausgeprägten Zell- bzw. Muskelschädigung."
+      },
+      {
+        id: 6,
+        number: 6,
+        word: "CRP",
+        displayLabel: "CRP",
+        direction: "down",
+        x: 4,
+        y: 8,
+        category: "immune",
+        categoryLabel: "Entzündung",
+        colorTheme: "teal",
+        value: "15 mg/l",
+        norm: "< 5 mg/l",
+        status: "Mäßig erhöht (3-fach)",
+        clue: "Akute-Phase-Protein aus der Leber als Entzündungsmarker (15 mg/l).",
+        definition: "Ein Akute-Phase-Protein, das vor allem in der Leber gebildet wird und bei Entzündungsprozessen ansteigt.",
+        grund: "Erkennung und Verlaufskontrolle von akuten oder chronischen Entzündungen (z. B. Infektionen, Gewebeentzündungen, rheumatischen oder kardialen Entzündungen).",
+        relevanz: "Der Wert liegt über dem Normbereich und zeigt eine mäßige Entzündungsreaktion an, die sowohl reaktiv auf eine Gewebeschädigung als auch durch eine Infektion oder Entzündung bedingt sein kann."
+      },
+      {
+        id: 7,
+        number: 7,
+        word: "LEUKOZYTEN",
+        displayLabel: "LEUKOZYTEN",
+        direction: "down",
+        x: 11,
+        y: 7,
+        category: "immune",
+        categoryLabel: "Entzündung",
+        colorTheme: "teal",
+        value: "12,8 Mio./ml",
+        norm: "4 – 11 Mio./ml",
+        status: "Leicht erhöht",
+        clue: "Weiße Blutkörperchen der Immunabwehr (12,8 Mio./ml).",
+        definition: "Die weißen Blutkörperchen als zentraler Bestandteil der Immunabwehr.",
+        grund: "Basisdiagnostik bei Verdacht auf Infektionen, Entzündungen, Stressreaktionen oder Blutbildveränderungen.",
+        relevanz: "Eine leichte Erhöhung (Leukozytose) passt zu einer akuten Abwehr- oder Stressreaktion des Körpers, etwa im Rahmen einer Entzündung, Infektion oder körperlichen Ausnahmesituation."
+      },
+      {
+        id: 8,
+        number: 8,
+        word: "CHOLESTERIN",
+        displayLabel: "CHOLESTERIN",
+        direction: "across",
+        x: 4,
+        y: 8,
+        category: "lipids",
+        categoryLabel: "Blutfette",
+        colorTheme: "amber",
+        value: "252 mg/dl",
+        norm: "< 200 mg/dl",
+        status: "Erhöht",
+        clue: "Fettähnlicher Stoff (Steroid) für Zellmembranen, Gallensäuren und Hormone (252 mg/dl).",
+        definition: "Ein fettähnlicher Stoff (Steroid), der für Zellmembranen, Gallensäuren und bestimmte Hormone benötigt wird und im Blut an Transporteiweiße gebunden ist.",
+        grund: "Einschätzung des langfristigen Herz-Kreislauf-Risikos sowie Erkennung von Fettstoffwechselstörungen.",
+        relevanz: "Ein erhöhter Wert trägt langfristig zur Entwicklung von Arteriosklerose (Gefäßverkalkung) bei – besonders wichtig, wenn gleichzeitig Herz-Kreislauf-Ereignisse oder weitere Risikofaktoren vorliegen."
+      },
+      {
+        id: 9,
+        number: 9,
+        word: "HDLCHOLESTERIN",
+        displayLabel: "HDL-CHOLESTERIN",
+        direction: "across",
+        x: 2,
+        y: 14,
+        category: "lipids",
+        categoryLabel: "Blutfette",
+        colorTheme: "amber",
+        value: "30 mg/dl",
+        norm: "> 40 mg/dl",
+        status: "Erniedrigt (ungünstig)",
+        clue: "Lipoprotein-„Schutzfaktor“, der Cholesterin aus Geweben abtransportiert (hier erniedrigt bei 30 mg/dl).",
+        definition: "„High-Density-Lipoprotein“ – eine Lipoproteinfraktion, die überschüssiges Cholesterin aus Geweben abtransportieren kann und oft als „Schutzfaktor“ beschrieben wird.",
+        grund: "Differenzierte Bewertung des Blutfettprofils und des Herz-Kreislauf-Risikos.",
+        relevanz: "Ein erniedrigter HDL-Wert gilt als ungünstiger Faktor für die Gefäßgesundheit, insbesondere wenn LDL-Cholesterin erhöht ist."
+      },
+      {
+        id: 10,
+        number: 10,
+        word: "LDLCHOLESTERIN",
+        displayLabel: "LDL-CHOLESTERIN",
+        direction: "down",
+        x: 15,
+        y: 1,
+        category: "lipids",
+        categoryLabel: "Blutfette",
+        colorTheme: "amber",
+        value: "170 mg/dl",
+        norm: "Risiko erhöht > 130 mg/dl",
+        status: "Erhöht (Risikobereich)",
+        clue: "Transportiert Cholesterin von der Leber in die Körperzellen und kann Gefäßplaques bilden (170 mg/dl).",
+        definition: "„Low-Density-Lipoprotein“ – transportiert Cholesterin von der Leber in die Körperzellen und kann sich bei Überschuss in Gefäßwänden ablagern.",
+        grund: "Wichtigster Blutfettmarker zur Abschätzung des atherosklerotischen Risikos und zur Steuerung lipidsenkender Maßnahmen.",
+        relevanz: "Der Wert liegt im als erhöht markierten Bereich. Je nach individuellem Gesamtrisiko (z. B. nach einer Herzmuskelschädigung oder bei Gefäßerkrankungen) werden Zielwerte ärztlich oft deutlich strenger angesetzt."
+      }
+    ];
+
+    // =========================================================================
+    // LÖSUNGSWORT: "HERZMUSKEL" (10 BUCHSTABEN AUS DEN MARKIERTEN FELDERN ①..⑩)
+    // =========================================================================
+    const BONUS_SOLUTION_CELLS = [
+      { idx: 1, letter: "H", x: 5, y: 8 },
+      { idx: 2, letter: "E", x: 14, y: 4 },
+      { idx: 3, letter: "R", x: 6, y: 5 },
+      { idx: 4, letter: "Z", x: 11, y: 12 },
+      { idx: 5, letter: "M", x: 9, y: 5 },
+      { idx: 6, letter: "U", x: 11, y: 9 },
+      { idx: 7, letter: "S", x: 13, y: 4 },
+      { idx: 8, letter: "K", x: 2, y: 4 },
+      { idx: 9, letter: "E", x: 12, y: 14 },
+      { idx: 10, letter: "L", x: 15, y: 3 }
+    ];
+
+    // =========================================================================
+    // 2. SPIELZUSTAND & WEB-AUDIO
+    // =========================================================================
+    let boardSolution = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
+    let boardUser = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(""));
+    let boardNumbers = Array.from({ length: GRID_ROWS }, () => Array.from({ length: GRID_COLS }, () => []));
+    let boardBonusIdx = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
+    let cellWordsMap = Array.from({ length: GRID_ROWS }, () => Array.from({ length: GRID_COLS }, () => []));
+
+    let activeX = 6;
+    let activeY = 4;
+    let activeDirection = "down";
+    let gridCellSizePx = window.innerWidth < 640 ? 28 : 34;
+    let solvedWordIds = new Set();
+    let wrongCells = new Set();
+    let score = 0;
+    let streak = 0;
+    let bonusSolvedCelebrated = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === "pop") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === "erase") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(210, now + 0.06);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === "wordSolved") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.11, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.24);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.25);
+          });
+        } else if (type === "victory") {
+          const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          fanfare.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+            gain.gain.setValueAtTime(0.13, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.32);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.34);
+          });
+        } else if (type === "error") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.18);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (e) {
+        // Audio optional
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundIcon").innerHTML = soundEnabled ? "&#128266;" : "&#128263;";
+      document.getElementById("soundLabel").textContent = soundEnabled ? "Ton an" : "Ton aus";
+      if (soundEnabled) playSound("pop");
+    }
+
+    // =========================================================================
+    // 3. KONFETTI
+    // =========================================================================
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function launchConfetti(count = 75) {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#fb7185", "#fbbf24", "#34d399", "#38bdf8", "#a78bfa", "#fb923c"];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: Math.random() * canvas.width,
+          y: -15 - Math.random() * 80,
+          w: 7 + Math.random() * 7,
+          h: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10
+        });
+      }
+
+      if (!confettiAnimId) {
+        const step = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiPieces.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vRot;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          confettiPieces = confettiPieces.filter((p) => p.y < canvas.height + 30);
+          if (confettiPieces.length > 0) {
+            confettiAnimId = requestAnimationFrame(step);
+          } else {
+            confettiAnimId = null;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        };
+        confettiAnimId = requestAnimationFrame(step);
+      }
+    }
+
+    // =========================================================================
+    // 4. INITIALISIERUNG DES GITTERS
+    // =========================================================================
+    function buildCrosswordData() {
+      WORDS_DATA.forEach((item) => {
+        for (let i = 0; i < item.word.length; i++) {
+          const x = item.direction === "across" ? item.x + i : item.x;
+          const y = item.direction === "across" ? item.y : item.y + i;
+          boardSolution[y][x] = item.word[i];
+          cellWordsMap[y][x].push(item);
+          if (i === 0) {
+            boardNumbers[y][x].push(item.number);
+          }
+        }
+      });
+
+      BONUS_SOLUTION_CELLS.forEach((b) => {
+        boardBonusIdx[b.y][b.x] = b.idx;
+      });
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       buildCrosswordData();
       applyGridCellSize();
@@ -591,17 +864,747 @@
       renderUnlockedCards();
       updateActiveClueBanner();
       updateStatsUI();
+    });
 
-      // Tastatur-Steuerung
-      document.addEventListener("keydown", handleGlobalKeydown);
-// ... existing code ... -->
-    function cycleClue(step) {
-      const current = getActiveWord();
-      const idx = WORDS_DATA.findIndex((w) => w.id === (current ? current.id : 1));
-      const nextIdx = (idx + step + WORDS_DATA.length) % WORDS_DATA.length;
-      selectWordById(WORDS_DATA[nextIdx].id);
+    function getActiveWord() {
+      const candidates = cellWordsMap[activeY][activeX] || [];
+      return (
+        candidates.find((w) => w.direction === activeDirection) ||
+        candidates[0] ||
+        WORDS_DATA[0]
+      );
     }
 
-    function renderGrid() {
+    function isCellInActiveWord(x, y) {
+      const w = getActiveWord();
+      if (!w) return false;
+      if (w.direction === "across") {
+        return y === w.y && x >= w.x && x < w.x + w.word.length;
+      } else {
+        return x === w.x && y >= w.y && y < w.y + w.word.length;
+      }
+    }
+
+    function isCellSolved(x, y) {
+      const words = cellWordsMap[y][x] || [];
+      return words.some((w) => solvedWordIds.has(w.id));
+    }
+
+    // =========================================================================
+    // 5. RENDERN VON GITTER, WORTBANK, FRAGEN & SAMMELKARTEN
+    // =========================================================================
+    function applyGridCellSize() {
       const gridEl = document.getElementById("crosswordGrid");
-// ... existing code ... -->
+      if (gridEl) {
+        gridEl.style.gridTemplateColumns = `repeat(${GRID_COLS}, ${gridCellSizePx}px)`;
+      }
+    }
+
+    function adjustGridZoom(delta) {
+      gridCellSizePx = Math.min(40, Math.max(22, gridCellSizePx + delta * 3));
+      applyGridCellSize();
+      renderGrid();
+    }
+
+    function renderGrid(focusActive = false) {
+      const gridEl = document.getElementById("crosswordGrid");
+      let html = "";
+
+      for (let y = 0; y < GRID_ROWS; y++) {
+        for (let x = 0; x < GRID_COLS; x++) {
+          const sol = boardSolution[y][x];
+          if (!sol) {
+            html += `<div class="cw-cell rounded-md bg-transparent"></div>`;
+            continue;
+          }
+
+          const isActive = x === activeX && y === activeY;
+          const inWord = isCellInActiveWord(x, y);
+          const solved = isCellSolved(x, y);
+          const wrong = wrongCells.has(`${x},${y}`);
+          const nums = boardNumbers[y][x];
+          const bonusIdx = boardBonusIdx[y][x];
+          const letter = boardUser[y][x];
+
+          let classes = "cw-cell rounded-lg border-2 flex items-center justify-center shadow-sm ";
+          if (isActive) {
+            classes += "cw-cell-active ";
+          } else if (solved) {
+            classes += "cw-cell-solved ";
+          } else if (wrong) {
+            classes += "cw-cell-wrong ";
+          } else if (inWord) {
+            classes += "cw-cell-word ";
+          } else if (bonusIdx) {
+            classes += "cw-cell-bonus ";
+          } else {
+            classes += "bg-white border-slate-300 ";
+          }
+
+          const numText = nums.length > 0 ? nums.join("/") : "";
+
+          html += `
+            <div class="${classes}" data-x="${x}" data-y="${y}">
+              ${
+                numText
+                  ? `<span class="pointer-events-none absolute top-0.5 left-1 text-[9px] font-mono font-extrabold text-rose-600 leading-none z-10">${numText}</span>`
+                  : ""
+              }
+              ${
+                bonusIdx
+                  ? `<span class="pointer-events-none absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-amber-500 text-white text-[8px] font-mono font-extrabold flex items-center justify-center leading-none shadow-sm z-10">${bonusIdx}</span>`
+                  : ""
+              }
+              <input
+                id="cell-input-${x}-${y}"
+                type="text"
+                maxlength="1"
+                value="${letter}"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                aria-label="Feld Spalte ${x + 1}, Zeile ${y + 1}"
+                onfocus="handleCellFocus(${x}, ${y})"
+                onclick="handleCellClick(${x}, ${y})"
+                oninput="handleCellInput(event, ${x}, ${y})"
+                onkeydown="handleCellKeydown(event, ${x}, ${y})"
+                class="cw-input text-sm sm:text-base"
+              />
+            </div>
+          `;
+        }
+      }
+
+      gridEl.innerHTML = html;
+
+      if (focusActive) {
+        const activeInp = document.getElementById(`cell-input-${activeX}-${activeY}`);
+        if (activeInp) {
+          activeInp.focus({ preventScroll: true });
+          activeInp.select();
+        }
+      }
+    }
+
+    function renderWordBank() {
+      const container = document.getElementById("wordBankContainer");
+      if (!container) return;
+
+      const sortedOptions = [...WORDS_DATA].sort((a, b) =>
+        a.displayLabel.localeCompare(b.displayLabel)
+      );
+
+      container.innerHTML = sortedOptions
+        .map((w) => {
+          const isSolved = solvedWordIds.has(w.id);
+          return `
+            <button
+              type="button"
+              onclick="applyWordOption(${w.id})"
+              ${isSolved ? "disabled" : ""}
+              class="playful-btn px-3 py-1.5 rounded-2xl border-2 font-mono text-xs sm:text-sm font-extrabold flex items-center gap-1.5 ${
+                isSolved
+                  ? "bg-emerald-100 border-emerald-300 text-emerald-800 line-through opacity-75 cursor-default shadow-none"
+                  : "bg-gradient-to-r from-white to-sky-50 hover:from-amber-100 hover:to-yellow-100 border-sky-300 hover:border-amber-400 text-slate-800 cursor-pointer"
+              }"
+            >
+              <span>${isSolved ? "&#9989;" : "&#128292;"}</span>
+              <span class="truncate">${w.displayLabel}</span>
+              <span class="text-[10px] px-1.5 py-0.2 rounded-full shrink-0 ${
+                isSolved ? "bg-emerald-200 text-emerald-900" : "bg-sky-200/80 text-sky-900"
+              }">${w.word.length}</span>
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function applyWordOption(optionWordId) {
+      initAudio();
+      const targetWord = getActiveWord();
+      const chosenOption = WORDS_DATA.find((w) => w.id === optionWordId);
+      if (!targetWord || !chosenOption) return;
+
+      if (solvedWordIds.has(targetWord.id)) {
+        showToast("&#128161;", "Diese Frage ist schon gelöst – wähle zuerst eine offene Frage aus!");
+        return;
+      }
+
+      if (chosenOption.word.length !== targetWord.word.length) {
+        streak = 0;
+        playSound("error");
+        showToast(
+          "&#128207;",
+          `Passt nicht: „${chosenOption.displayLabel}“ hat ${chosenOption.word.length} Buchstaben, gefragt sind aber ${targetWord.word.length}!`
+        );
+        updateStatsUI();
+        return;
+      }
+
+      if (chosenOption.id !== targetWord.id) {
+        streak = 0;
+        playSound("error");
+        showToast(
+          "&#129300;",
+          `„${chosenOption.displayLabel}“ passt inhaltlich nicht zu Frage #${targetWord.number}. Lies den Hinweis noch einmal!`
+        );
+        updateStatsUI();
+        return;
+      }
+
+      for (let i = 0; i < targetWord.word.length; i++) {
+        const x = targetWord.direction === "across" ? targetWord.x + i : targetWord.x;
+        const y = targetWord.direction === "across" ? targetWord.y : targetWord.y + i;
+        boardUser[y][x] = targetWord.word[i];
+        wrongCells.delete(`${x},${y}`);
+      }
+
+      evaluateWords(false);
+      refreshAllViews(false);
+    }
+
+    function renderClues() {
+      const listEl = document.getElementById("allCluesList");
+      if (!listEl) return;
+      const activeWord = getActiveWord();
+
+      const catColors = {
+        heart: "bg-rose-100 text-rose-800 border-rose-300",
+        muscle: "bg-orange-100 text-orange-800 border-orange-300",
+        immune: "bg-teal-100 text-teal-800 border-teal-300",
+        lipids: "bg-amber-100 text-amber-800 border-amber-300"
+      };
+
+      listEl.innerHTML = WORDS_DATA.map((w) => {
+        const isSolved = solvedWordIds.has(w.id);
+        const isSelected = activeWord && activeWord.id === w.id;
+
+        return `
+          <button
+            type="button"
+            onclick="selectWordById(${w.id})"
+            class="w-full text-left p-3 rounded-2xl border-2 transition-all ${
+              isSolved
+                ? "bg-emerald-50/90 border-emerald-300 text-emerald-950"
+                : isSelected
+                ? "bg-amber-100/95 border-amber-400 shadow-sm"
+                : "bg-white/90 border-slate-200 hover:border-sky-300"
+            }"
+          >
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded-lg bg-slate-800 text-white">
+                  #${w.number}
+                </span>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${catColors[w.category]}">
+                  ${w.categoryLabel}
+                </span>
+              </div>
+              <span class="font-mono text-[11px] font-bold text-slate-500">
+                ${isSolved ? "✅ " + w.displayLabel : w.word.length + " Buchstaben"}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold ${isSolved ? "line-through text-emerald-700" : "text-slate-700"}">
+              ${w.clue}
+            </p>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderSolutionWordSlots() {
+      const slotsEl = document.getElementById("solutionWordSlots");
+      const statusEl = document.getElementById("solutionWordStatus");
+      if (!slotsEl) return;
+
+      let matchedCount = 0;
+      slotsEl.innerHTML = BONUS_SOLUTION_CELLS.map((b) => {
+        const userChar = (boardUser[b.y][b.x] || "").toUpperCase();
+        const isCorrect = userChar === b.letter;
+        if (isCorrect) matchedCount++;
+
+        return `
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] font-mono font-extrabold text-amber-800 mb-0.5">
+              &#931${b.idx - 1};
+            </span>
+            <button
+              type="button"
+              onclick="jumpToBonusCell(${b.x}, ${b.y})"
+              class="w-full aspect-square max-w-[44px] rounded-xl border-2 flex items-center justify-center font-display text-base sm:text-xl font-bold transition-all ${
+                isCorrect
+                  ? "bg-gradient-to-br from-emerald-400 to-teal-500 border-emerald-600 text-white shadow-md scale-105"
+                  : userChar
+                  ? "bg-amber-100 border-amber-400 text-amber-950"
+                  : "bg-white/90 border-amber-300 text-slate-400 hover:border-amber-500"
+              }"
+            >
+              ${userChar || "?"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      if (matchedCount === BONUS_SOLUTION_CELLS.length) {
+        statusEl.textContent = "🎉 LÖSUNGSWORT: HERZMUSKEL!";
+        statusEl.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500 text-white shadow-sm";
+        if (!bonusSolvedCelebrated) {
+          bonusSolvedCelebrated = true;
+          score += 250;
+          updateStatsUI();
+          playSound("victory");
+          launchConfetti(180);
+          showToast("&#127942;", "Volltreffer! Das Lösungswort lautet HERZMUSKEL (+250 Bonuspunkte)!");
+        }
+      } else {
+        statusEl.textContent = `${matchedCount} / 10 Lösungsbuchstaben gefunden`;
+      }
+    }
+
+    function updateActiveClueBanner() {
+      const w = getActiveWord();
+      if (!w) return;
+      document.getElementById("activeClueBadge").textContent = `FRAGE #${w.number} (${w.word.length} Buchstaben)`;
+      document.getElementById("activeClueMeta").textContent = `Messwert: ${w.value} | Norm: ${w.norm}`;
+      document.getElementById("activeClueText").textContent = w.clue;
+    }
+
+    function renderUnlockedCards() {
+      const grid = document.getElementById("unlockedCardsGrid");
+      const badge = document.getElementById("cardsUnlockedBadge");
+      badge.textContent = `${solvedWordIds.size} von 10 Karten gesammelt`;
+
+      if (solvedWordIds.size === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/70 p-6 text-center space-y-1.5">
+            <div class="text-3xl">&#128270;</div>
+            <div class="font-display text-base sm:text-lg font-bold text-slate-800">
+              Noch keine Sammelkarte freigeschaltet
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-600 max-w-xl mx-auto">
+              Tippe die gesuchten Laborparameter ins Rätsel ein oder nutze die Wort-Optionen – jedes gelöste Wort schaltet hier sofort seine Wissens-Karte frei!
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const cardThemes = {
+        rose: {
+          wrap: "from-rose-50 via-pink-50 to-white border-rose-300",
+          tag: "bg-rose-500 text-white",
+          box: "bg-rose-100/70 border-rose-200 text-rose-950"
+        },
+        orange: {
+          wrap: "from-orange-50 via-amber-50 to-white border-orange-300",
+          tag: "bg-orange-500 text-white",
+          box: "bg-orange-100/70 border-orange-200 text-orange-950"
+        },
+        teal: {
+          wrap: "from-teal-50 via-cyan-50 to-white border-teal-300",
+          tag: "bg-teal-600 text-white",
+          box: "bg-teal-100/70 border-teal-200 text-teal-950"
+        },
+        amber: {
+          wrap: "from-amber-50 via-yellow-50 to-white border-amber-300",
+          tag: "bg-amber-500 text-amber-950",
+          box: "bg-amber-100/70 border-amber-200 text-amber-950"
+        }
+      };
+
+      const unlockedList = WORDS_DATA.filter((w) => solvedWordIds.has(w.id));
+      grid.innerHTML = unlockedList
+        .map((w) => {
+          const t = cardThemes[w.colorTheme] || cardThemes.teal;
+          return `
+            <article class="anim-pop rounded-3xl border-2 bg-gradient-to-br ${t.wrap} p-5 shadow-md space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-xl ${t.tag}">
+                    #${w.number} · ${w.categoryLabel}
+                  </span>
+                  <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900">
+                    ${w.displayLabel}
+                  </h3>
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700">
+                  ${w.status}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 rounded-2xl border ${t.box} p-3">
+                <div>
+                  <div class="text-[10px] uppercase font-extrabold opacity-75">Aktueller Wert</div>
+                  <div class="font-mono text-sm sm:text-base font-extrabold">${w.value}</div>
+                </div>
+                <div class="border-l border-current/15 pl-2.5">
+                  <div class="text-[10px] uppercase font-extrabold opacity-75">Normwert</div>
+                  <div class="font-mono text-xs sm:text-sm font-bold">${w.norm}</div>
+                </div>
+              </div>
+
+              <div class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <p><strong class="text-slate-900">Definition:</strong> ${w.definition}</p>
+                <p><strong class="text-slate-900">Grund für Laboruntersuchung:</strong> ${w.grund}</p>
+                <p><strong class="text-slate-900">Warum relevant:</strong> ${w.relevanz}</p>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // =========================================================================
+    // 6. EINGABE & CURSOR-STEUERUNG (NATÜRLICHE HANDY- & PC-TASTATUR)
+    // =========================================================================
+    let lastClickedCell = { x: -1, y: -1 };
+
+    function handleCellFocus(x, y) {
+      initAudio();
+      if (activeX !== x || activeY !== y) {
+        activeX = x;
+        activeY = y;
+        const wordsHere = cellWordsMap[y][x] || [];
+        if (wordsHere.length === 1) {
+          activeDirection = wordsHere[0].direction;
+        }
+        updateActiveClueBanner();
+        renderClues();
+        highlightGridClassesOnly();
+      }
+    }
+
+    function handleCellClick(x, y) {
+      initAudio();
+      if (lastClickedCell.x === x && lastClickedCell.y === y) {
+        const wordsHere = cellWordsMap[y][x] || [];
+        if (wordsHere.length > 1) {
+          activeDirection = activeDirection === "across" ? "down" : "across";
+          updateActiveClueBanner();
+          renderClues();
+          highlightGridClassesOnly();
+        }
+      }
+      lastClickedCell = { x, y };
+    }
+
+    function jumpToBonusCell(x, y) {
+      activeX = x;
+      activeY = y;
+      const wordsHere = cellWordsMap[y][x] || [];
+      if (wordsHere.length > 0) activeDirection = wordsHere[0].direction;
+      refreshAllViews(true);
+    }
+
+    function selectWordById(id) {
+      initAudio();
+      const w = WORDS_DATA.find((item) => item.id === id);
+      if (!w) return;
+      activeX = w.x;
+      activeY = w.y;
+      activeDirection = w.direction;
+      lastClickedCell = { x: w.x, y: w.y };
+      refreshAllViews(true);
+    }
+
+    function highlightGridClassesOnly() {
+      for (let y = 0; y < GRID_ROWS; y++) {
+        for (let x = 0; x < GRID_COLS; x++) {
+          if (!boardSolution[y][x]) continue;
+          const inp = document.getElementById(`cell-input-${x}-${y}`);
+          if (!inp) continue;
+          const wrapper = inp.parentElement;
+          const isActive = x === activeX && y === activeY;
+          const inWord = isCellInActiveWord(x, y);
+          const solved = isCellSolved(x, y);
+          const wrong = wrongCells.has(`${x},${y}`);
+          const bonusIdx = boardBonusIdx[y][x];
+
+          let classes = "cw-cell rounded-lg border-2 flex items-center justify-center shadow-sm ";
+          if (isActive) classes += "cw-cell-active ";
+          else if (solved) classes += "cw-cell-solved ";
+          else if (wrong) classes += "cw-cell-wrong ";
+          else if (inWord) classes += "cw-cell-word ";
+          else if (bonusIdx) classes += "cw-cell-bonus ";
+          else classes += "bg-white border-slate-300 ";
+          wrapper.className = classes;
+        }
+      }
+    }
+
+    function handleCellInput(e, x, y) {
+      const raw = (e.target.value || "").toUpperCase().replace(/[^A-Z]/g, "");
+      if (!raw) {
+        if (!isCellSolved(x, y)) {
+          boardUser[y][x] = "";
+        } else {
+          e.target.value = boardUser[y][x];
+        }
+        renderSolutionWordSlots();
+        return;
+      }
+
+      const char = raw[raw.length - 1];
+      wrongCells.delete(`${x},${y}`);
+
+      if (!isCellSolved(x, y)) {
+        boardUser[y][x] = char;
+        e.target.value = char;
+        playSound("pop");
+      } else {
+        e.target.value = boardUser[y][x];
+      }
+
+      evaluateWords(false);
+      advanceCursorFrom(x, y);
+      refreshAllViews(true);
+    }
+
+    function handleCellKeydown(e, x, y) {
+      if (e.key === " ") {
+        e.preventDefault();
+        const wordsHere = cellWordsMap[y][x] || [];
+        if (wordsHere.length > 1) {
+          activeDirection = activeDirection === "across" ? "down" : "across";
+          updateActiveClueBanner();
+          renderClues();
+          highlightGridClassesOnly();
+        }
+        return;
+      }
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        activeDirection = "across";
+        moveCursor(x + 1, y);
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        activeDirection = "across";
+        moveCursor(x - 1, y);
+        return;
+      }
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        activeDirection = "down";
+        moveCursor(x, y + 1);
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        activeDirection = "down";
+        moveCursor(x, y - 1);
+        return;
+      }
+
+      if (e.key === "Backspace" || e.key === "Delete") {
+        e.preventDefault();
+        wrongCells.delete(`${x},${y}`);
+        if (!isCellSolved(x, y) && boardUser[y][x] !== "") {
+          boardUser[y][x] = "";
+          playSound("erase");
+          refreshAllViews(true);
+        } else {
+          const w = getActiveWord();
+          const dx = w && w.direction === "across" ? -1 : 0;
+          const dy = w && w.direction === "down" ? -1 : 0;
+          const px = x + dx;
+          const py = y + dy;
+          if (px >= 0 && px < GRID_COLS && py >= 0 && py < GRID_ROWS && boardSolution[py][px]) {
+            activeX = px;
+            activeY = py;
+            if (!isCellSolved(px, py)) {
+              boardUser[py][px] = "";
+              playSound("erase");
+            }
+            refreshAllViews(true);
+          }
+        }
+      }
+    }
+
+    function moveCursor(nx, ny) {
+      if (nx >= 0 && nx < GRID_COLS && ny >= 0 && ny < GRID_ROWS && boardSolution[ny][nx]) {
+        activeX = nx;
+        activeY = ny;
+        refreshAllViews(true);
+      }
+    }
+
+    function advanceCursorFrom(x, y) {
+      const w = getActiveWord();
+      if (!w) return;
+      const dx = w.direction === "across" ? 1 : 0;
+      const dy = w.direction === "down" ? 1 : 0;
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx >= 0 && nx < GRID_COLS && ny >= 0 && ny < GRID_ROWS && boardSolution[ny][nx]) {
+        activeX = nx;
+        activeY = ny;
+      }
+    }
+
+    // =========================================================================
+    // 7. AUSWERTUNG & JOKER
+    // =========================================================================
+    function evaluateWords(isJokerUsed = false) {
+      let newlySolvedCount = 0;
+
+      WORDS_DATA.forEach((w) => {
+        if (solvedWordIds.has(w.id)) return;
+        let complete = true;
+        for (let i = 0; i < w.word.length; i++) {
+          const x = w.direction === "across" ? w.x + i : w.x;
+          const y = w.direction === "across" ? w.y : w.y + i;
+          if (boardUser[y][x] !== w.word[i]) {
+            complete = false;
+            break;
+          }
+        }
+
+        if (complete) {
+          solvedWordIds.add(w.id);
+          newlySolvedCount++;
+          if (!isJokerUsed) {
+            streak += 1;
+            score += 100 + streak * 25;
+          } else {
+            score += 40;
+          }
+          showToast("&#127881;", `Klasse! „${w.displayLabel}“ gelöst & Sammelkarte freigeschaltet!`);
+        }
+      });
+
+      if (newlySolvedCount > 0) {
+        if (solvedWordIds.size === WORDS_DATA.length) {
+          playSound("victory");
+          launchConfetti(160);
+          showToast("&#127942;", "Fantastisch! Du hast alle 10 Laborparameter geknackt!");
+        } else {
+          playSound("wordSolved");
+          launchConfetti(65);
+        }
+      }
+      updateStatsUI();
+    }
+
+    function checkBoard() {
+      initAudio();
+      wrongCells.clear();
+      let mistakes = 0;
+      let filled = 0;
+
+      for (let y = 0; y < GRID_ROWS; y++) {
+        for (let x = 0; x < GRID_COLS; x++) {
+          if (!boardSolution[y][x]) continue;
+          const val = boardUser[y][x];
+          if (val) {
+            filled++;
+            if (val !== boardSolution[y][x]) {
+              wrongCells.add(`${x},${y}`);
+              mistakes++;
+            }
+          }
+        }
+      }
+
+      if (filled === 0) {
+        showToast("&#9999;&#65039;", "Tippe zuerst ein paar Buchstaben ins Rätsel ein!");
+      } else if (mistakes === 0) {
+        playSound("wordSolved");
+        showToast("&#9989;", "Super! Alle bisherigen Buchstaben stimmen exakt!");
+      } else {
+        streak = 0;
+        playSound("error");
+        showToast("&#128269;", `${mistakes} Buchstabe(n) sind noch nicht richtig (rot markiert).`);
+      }
+      updateStatsUI();
+      renderGrid(false);
+    }
+
+    function revealLetterJoker() {
+      initAudio();
+      const w = getActiveWord();
+      if (!w) return;
+
+      let targetX = activeX;
+      let targetY = activeY;
+      if (boardUser[targetY][targetX] === boardSolution[targetY][targetX]) {
+        for (let i = 0; i < w.word.length; i++) {
+          const x = w.direction === "across" ? w.x + i : w.x;
+          const y = w.direction === "across" ? w.y : w.y + i;
+          if (boardUser[y][x] !== w.word[i]) {
+            targetX = x;
+            targetY = y;
+            break;
+          }
+        }
+      }
+
+      boardUser[targetY][targetX] = boardSolution[targetY][targetX];
+      wrongCells.delete(`${targetX},${targetY}`);
+      score = Math.max(0, score - 15);
+      playSound("pop");
+      evaluateWords(true);
+      refreshAllViews(false);
+    }
+
+    function revealWordJoker() {
+      initAudio();
+      const w = getActiveWord();
+      if (!w) return;
+
+      for (let i = 0; i < w.word.length; i++) {
+        const x = w.direction === "across" ? w.x + i : w.x;
+        const y = w.direction === "across" ? w.y : w.y + i;
+        boardUser[y][x] = w.word[i];
+        wrongCells.delete(`${x},${y}`);
+      }
+      streak = 0;
+      evaluateWords(true);
+      refreshAllViews(false);
+    }
+
+    function solveAllWords() {
+      initAudio();
+      for (let y = 0; y < GRID_ROWS; y++) {
+        for (let x = 0; x < GRID_COLS; x++) {
+          if (boardSolution[y][x]) {
+            boardUser[y][x] = boardSolution[y][x];
+          }
+        }
+      }
+      wrongCells.clear();
+      evaluateWords(true);
+      refreshAllViews(false);
+    }
+
+    function updateStatsUI() {
+      document.getElementById("solvedCounter").textContent = `${solvedWordIds.size}/10`;
+      document.getElementById("scoreCounter").textContent = score;
+      document.getElementById("streakCounter").textContent = `${streak}x`;
+    }
+
+    function refreshAllViews(focusActive = false) {
+      updateActiveClueBanner();
+      renderGrid(focusActive);
+      renderWordBank();
+      renderClues();
+      renderSolutionWordSlots();
+      renderUnlockedCards();
+    }
+
+    let toastTimeout = null;
+    function showToast(emojiHtml, msg) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastEmoji").innerHTML = emojiHtml;
+      document.getElementById("toastMessage").textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => banner.classList.add("hidden"), 3400);
+    }
+  </script>
+</body>
+</html>
