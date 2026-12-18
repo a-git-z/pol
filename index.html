@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ösophagusvarizen – Interaktives Kreuzworträtsel</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: linear-gradient(155deg, #eef2ff 0%, #f0fdfa 50%, #fff7ed 100%);
+      min-height: 100vh;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Crossword grid cells */
+    .cw-grid {
+      display: grid;
+      grid-template-columns: repeat(14, minmax(0, 1fr));
+      gap: 2px;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .cw-cell {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      user-select: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      transform-style: preserve-3d;
+    }
+
+    @media (min-width: 480px) {
+      .cw-grid {
+        gap: 3px;
+      }
+      .cw-cell {
+        border-radius: 8px;
+      }
+    }
+
+    .cw-cell.empty {
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .cw-cell.playable {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+    }
+
+    .cw-cell.playable:hover {
+      border-color: #6366f1;
+    }
+
+    .cw-cell.active-word {
+      background: #e0e7ff;
+      border-color: #6366f1;
+      color: #312e81;
+    }
+
+    .cw-cell.active-cursor {
+      background: #4f46e5;
+      border-color: #3730a3;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
+      transform: scale(1.06);
+      z-index: 5;
+    }
+
+    .cw-cell.solved {
+      background: #d1fae5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    .cw-cell.solved.active-word {
+      background: #a7f3d0;
+      border-color: #059669;
+    }
+
+    .cw-cell.solved.active-cursor {
+      background: #059669;
+      border-color: #047857;
+      color: #ffffff;
+    }
+
+    .cw-cell .cell-num {
+      position: absolute;
+      top: 1px;
+      left: 2px;
+      font-size: clamp(7px, 1.8vw, 9px);
+      font-weight: 700;
+      line-height: 1;
+      color: #475569;
+      pointer-events: none;
+    }
+
+    .cw-cell.active-cursor .cell-num {
+      color: #e0e7ff;
+    }
+
+    .cw-cell .cell-letter {
+      font-size: clamp(11px, 3.3vw, 18px);
+      line-height: 1;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* Goldene Markierung für Lösungswort-Zellen */
+    .cw-cell.solution-cell::after {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border-radius: 9999px;
+      border: 1.5px solid #f59e0b;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(254, 243, 199, 0.7);
+    }
+
+    .cw-cell.solution-cell.active-cursor::after {
+      border-color: #fde68a;
+    }
+
+    .cw-cell .sol-badge {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      width: clamp(9px, 2.3vw, 12px);
+      height: clamp(9px, 2.3vw, 12px);
+      border-radius: 9999px;
+      background: #f59e0b;
+      color: #ffffff;
+      font-size: clamp(6px, 1.5vw, 8px);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      pointer-events: none;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Lösungswort-Leiste */
+    .solution-slot {
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .solution-slot.filled {
+      background: linear-gradient(145deg, #fffbeb, #fef3c7);
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+    }
+
+    .solution-slot.complete-glow {
+      background: linear-gradient(145deg, #fef3c7, #fde68a);
+      border-color: #d97706;
+      color: #78350f;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+    }
+
+    @keyframes slotPop {
+      0% { transform: scale(0.75); }
+      55% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    .anim-slot-pop {
+      animation: slotPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Hidden input for mobile/desktop keyboard entry */
+    .cw-input-proxy {
+      position: fixed;
+      opacity: 0;
+      pointer-events: none;
+      width: 1px;
+      height: 1px;
+      top: 0;
+      left: 0;
+    }
+
+    /* Animations */
+    @keyframes flipIn {
+      0% {
+        transform: rotateX(-90deg) scale(0.92);
+        opacity: 0.4;
+      }
+      55% {
+        transform: rotateX(18deg) scale(1.05);
+        opacity: 1;
+      }
+      100% {
+        transform: rotateX(0deg) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .anim-flip {
+      animation: flipIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes glowPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
+      }
+      50% {
+        box-shadow: 0 0 14px 4px rgba(16, 185, 129, 0.55);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+      }
+    }
+
+    .anim-glow {
+      animation: glowPulse 0.9s ease-out;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .anim-shake {
+      animation: shakeX 0.42s ease-in-out;
+    }
+
+    @keyframes streakBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.28) rotate(-4deg); }
+      65% { transform: scale(0.94) rotate(2deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    .anim-bounce {
+      animation: streakBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Word Bank Chips */
+    .word-chip {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .word-chip:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .word-chip.wrong-flash {
+      background-color: #fee2e2 !important;
+      border-color: #ef4444 !important;
+      color: #b91c1c !important;
+    }
+
+    .word-chip.used {
+      background-color: #ecfdf5 !important;
+      border-color: #6ee7b7 !important;
+      color: #059669 !important;
+      opacity: 0.72;
+      text-decoration: line-through;
+      cursor: default;
+    }
+
+    /* Sparkle particles */
+    .sparkle-particle {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 60;
+      animation: sparkleBurst 0.65s ease-out forwards;
+    }
+
+    @keyframes sparkleBurst {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(0.1);
+        opacity: 0;
+      }
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Modal transitions */
+    .modal-backdrop {
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="antialiased pb-10">
+
+  <!-- Konfetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Verstecktes Input für direkte Tastatureingabe (auch auf Mobilgeräten) -->
+  <input
+    id="keyboard-proxy"
+    class="cw-input-proxy"
+    type="text"
+    inputmode="text"
+    autocomplete="off"
+    autocorrect="off"
+    autocapitalize="characters"
+    spellcheck="false"
+    aria-label="Buchstabeneingabe für das Kreuzworträtsel"
+  />
+
+  <div class="max-w-2xl mx-auto px-3 sm:px-4 pt-3 sm:pt-5 space-y-3 sm:space-y-4">
+
+    <!-- Header -->
+    <header class="text-center space-y-1">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-xs font-semibold shadow-sm">
+        <span>🩺</span>
+        <span>Medizin-Rätsel</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+        Ösophagusvarizen
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-600">
+        Wähle eine Frage, tippe das passende Wort an oder gib die Buchstaben direkt ein.
+      </p>
+    </header>
+
+    <!-- Kompakte Statusleiste oben -->
+    <section class="bg-white/95 backdrop-blur rounded-2xl shadow-sm border border-slate-200/80 p-3 sm:p-4">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <!-- Fortschritt Text -->
+        <div class="flex items-center gap-2">
+          <span id="progress-label" class="text-sm font-bold text-slate-800">0 von 8 gelöst</span>
+        </div>
+
+        <!-- Streak & Fehlversuche -->
+        <div class="flex items-center gap-2">
+          <div id="streak-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold">
+            <span>🔥</span>
+            <span id="streak-count">0</span>
+            <span class="hidden sm:inline">Streak</span>
+          </div>
+          <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+            <span>✕</span>
+            <span id="mistakes-count">0</span>
+            <span class="hidden sm:inline">Fehler</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fortschrittsbalken -->
+      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+        <div
+          id="progress-bar"
+          class="h-full bg-gradient-to-r from-indigo-500 via-teal-500 to-emerald-500 rounded-full transition-all duration-500 ease-out"
+          style="width: 0%"
+        ></div>
+      </div>
+    </section>
+
+    <!-- Kreuzwortgitter -->
+    <section class="bg-white/95 backdrop-blur rounded-2xl shadow-md border border-slate-200/80 p-2 sm:p-4">
+      <div id="crossword-grid" class="cw-grid" role="grid" aria-label="Kreuzworträtsel-Gitter"></div>
+    </section>
+
+    <!-- Bonus-Lösungswort-Leiste -->
+    <section
+      id="solution-bar-card"
+      class="bg-white/95 backdrop-blur rounded-2xl shadow-sm border-2 border-amber-200/90 p-3 sm:p-4 transition-all duration-300"
+    >
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-1.5">
+          <span class="text-sm">🏆</span>
+          <h2 class="text-xs sm:text-sm font-extrabold text-amber-900 uppercase tracking-wide">
+            Lösungswort
+          </h2>
+        </div>
+        <span id="solution-progress-text" class="text-[11px] sm:text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+          0 / 8 Buchstaben
+        </span>
+      </div>
+
+      <div id="solution-slots" class="grid grid-cols-8 gap-1.5 sm:gap-2"></div>
+
+      <div
+        id="solution-explanation"
+        class="hidden mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-center text-xs sm:text-sm font-semibold text-amber-900"
+      >
+        <span class="font-extrabold">Zirrhose (Leberzirrhose)</span> – häufigste Ursache für Pfortaderhochdruck und Ösophagusvarizen.
+      </div>
+    </section>
+
+    <!-- Aktive Fragekarte -->
+    <section
+      id="active-clue-card"
+      class="bg-white rounded-2xl shadow-md border-2 border-indigo-200 p-3.5 sm:p-4 transition-colors duration-200"
+    >
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span
+            id="active-clue-number"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-600 text-white font-extrabold text-sm shadow-sm"
+          >
+            1
+          </span>
+          <span id="active-clue-meta" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
+            9 Buchstaben
+          </span>
+          <span id="active-clue-solved-badge" class="hidden text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">
+            ✓ Gelöst
+          </span>
+        </div>
+      </div>
+
+      <p id="active-clue-text" class="mt-2.5 text-sm sm:text-base font-semibold text-slate-800 leading-snug">
+        Großes Blutgefäß, das das Blut vom Magen-Darm-Trakt zur Leber transportiert
+      </p>
+
+      <!-- Große Vor-/Zurück-Buttons -->
+      <div class="mt-3.5 grid grid-cols-2 gap-2.5">
+        <button
+          id="btn-prev"
+          type="button"
+          class="flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 font-bold text-sm transition"
+        >
+          <span>←</span>
+          <span>Zurück</span>
+        </button>
+        <button
+          id="btn-next"
+          type="button"
+          class="flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-bold text-sm shadow-sm transition"
+        >
+          <span>Weiter</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Feedback-Toast (inline, sanft) -->
+    <div id="feedback-banner" class="hidden text-center text-xs sm:text-sm font-bold py-2 px-4 rounded-xl transition-all"></div>
+
+    <!-- Gemeinsame, gemischte Wortbank -->
+    <section class="bg-white/95 backdrop-blur rounded-2xl shadow-sm border border-slate-200/80 p-3.5 sm:p-4">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+          <span>🧩</span>
+          <span>Wortbank</span>
+        </h2>
+        <span class="text-xs font-medium text-slate-500">Alle Begriffe & Ablenker</span>
+      </div>
+      <div id="word-bank" class="flex flex-wrap gap-2 justify-center sm:justify-start"></div>
+    </section>
+
+    <!-- Aktionsleiste -->
+    <section class="grid grid-cols-3 gap-2 sm:gap-3">
+      <button
+        id="btn-hint"
+        type="button"
+        class="flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl bg-amber-50 hover:bg-amber-100 active:scale-[0.97] border border-amber-200 text-amber-800 font-bold text-xs sm:text-sm shadow-sm transition"
+      >
+        <span>💡</span>
+        <span>Hinweis</span>
+      </button>
+      <button
+        id="btn-all-clues"
+        type="button"
+        class="flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl bg-teal-50 hover:bg-teal-100 active:scale-[0.97] border border-teal-200 text-teal-800 font-bold text-xs sm:text-sm shadow-sm transition"
+      >
+        <span>📋</span>
+        <span>Alle Fragen</span>
+      </button>
+      <button
+        id="btn-restart"
+        type="button"
+        class="flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl bg-rose-50 hover:bg-rose-100 active:scale-[0.97] border border-rose-200 text-rose-800 font-bold text-xs sm:text-sm shadow-sm transition"
+      >
+        <span>🔄</span>
+        <span>Neu starten</span>
+      </button>
+    </section>
+
+  </div>
+
+  <!-- Modal: Alle Fragen -->
+  <div
+    id="clues-modal"
+    class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/45 modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="clues-modal-title"
+  >
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h3 id="clues-modal-title" class="text-lg font-extrabold text-slate-900">Alle 8 Fragen</h3>
+        <button
+          id="btn-close-clues"
+          type="button"
+          class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition"
+          aria-label="Schließen"
+        >
+          ✕
+        </button>
+      </div>
+      <div id="all-clues-list" class="p-4 space-y-2.5 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Abschluss-Karte -->
+  <div
+    id="win-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="win-modal-title"
+  >
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center space-y-4 border border-emerald-100">
+      <div class="text-5xl">🎉</div>
+      <div class="space-y-1">
+        <h3 id="win-modal-title" class="text-2xl font-extrabold text-slate-900">Fantastisch gelöst!</h3>
+        <p class="text-sm text-slate-600">Du hast alle 8 Begriffe zum Thema Ösophagusvarizen gemeistert.</p>
+      </div>
+
+      <!-- Lösungswort-Highlight auf der Abschlusskarte -->
+      <div class="bg-gradient-to-br from-amber-50 to-yellow-100/70 rounded-2xl p-3.5 border border-amber-300 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Lösungswort</div>
+        <div id="win-solution-word" class="mt-0.5 text-2xl font-extrabold tracking-[0.18em] text-amber-900">
+          ZIRRHOSE
+        </div>
+        <div class="mt-1 text-[11px] font-medium text-amber-800/90 leading-snug">
+          Leberzirrhose – häufigste Ursache für Pfortaderhochdruck und Ösophagusvarizen
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <div class="bg-emerald-50 rounded-2xl p-3 border border-emerald-100">
+          <div id="stat-solved" class="text-xl font-extrabold text-emerald-700">8/8</div>
+          <div class="text-[11px] font-semibold text-emerald-600">Gelöst</div>
+        </div>
+        <div class="bg-amber-50 rounded-2xl p-3 border border-amber-100">
+          <div id="stat-best-streak" class="text-xl font-extrabold text-amber-700">0</div>
+          <div class="text-[11px] font-semibold text-amber-600">Top-Streak</div>
+        </div>
+        <div class="bg-rose-50 rounded-2xl p-3 border border-rose-100">
+          <div id="stat-mistakes" class="text-xl font-extrabold text-rose-700">0</div>
+          <div class="text-[11px] font-semibold text-rose-600">Fehler</div>
+        </div>
+      </div>
+
+      <button
+        id="btn-play-again"
+        type="button"
+        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-teal-600 hover:from-indigo-700 hover:to-teal-700 text-white font-extrabold text-base shadow-md active:scale-[0.98] transition"
+      >
+        Nochmal spielen
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. KREUZWORTRÄTSEL-DATEN (Exakt widerspruchsfrei geprüft)
+      //    Gittergröße: 12 Zeilen (0..11) x 14 Spalten (0..13)
+      // ============================================================
+      const ROWS = 12;
+      const COLS = 14;
+
+      const WORDS = [
+        {
+          id: 1,
+          answer: 'PFORTADER',
+          clue: 'Großes Blutgefäß, das das Blut vom Magen-Darm-Trakt zur Leber transportiert',
+          row: 3,
+          col: 9,
+          dir: 'V'
+        },
+        {
+          id: 2,
+          answer: 'GASTROSKOPIE',
+          clue: 'Fachbegriff für die Magenspiegelung',
+          row: 3,
+          col: 0,
+          dir: 'H'
+        },
+        {
+          id: 3,
+          answer: 'LIGATUR',
+          clue: 'Endoskopisches Abbinden von Krampfadern mit Gummibändern',
+          row: 8,
+          col: 6,
+          dir: 'H'
+        },
+        {
+          id: 4,
+          answer: 'BLUTUNG',
+          clue: 'Lebensbedrohliche Komplikation, wenn eine Varize einreißt',
+          row: 0,
+          col: 1,
+          dir: 'H'
+        },
+        {
+          id: 5,
+          answer: 'VARIZEN',
+          clue: 'Fachbegriff für krankhaft erweiterte Venen (Krampfadern)',
+          row: 6,
+          col: 7,
+          dir: 'H'
+        },
+        {
+          id: 6,
+          answer: 'TEERSTUHL',
+          clue: 'Tiefschwarzer Stuhlgang als Warnsignal für eine obere Magen-Darm-Blutung',
+          row: 3,
+          col: 3,
+          dir: 'V'
+        },
+        {
+          id: 7,
+          answer: 'BETABLOCKER',
+          clue: 'Medikamentengruppe, die den Druck in der Pfortader dauerhaft senkt',
+          row: 0,
+          col: 1,
+          dir: 'V'
+        },
+        {
+          id: 8,
+          answer: 'LEBER',
+          clue: 'Zentrales Organ, durch das die Pfortader führt',
+          row: 11,
+          col: 3,
+          dir: 'H'
+        }
+      ];
+
+      const DISTRACTORS = ['AORTA', 'KOLOSKOPIE', 'SKLEROSIERUNG', 'ALPHABLOCKER'];
+
+      // 8 exakt im Gitter geprüfte Zellen für das Lösungswort "ZIRRHOSE"
+      const SOLUTION_WORD = 'ZIRRHOSE';
+      const SOLUTION_CELLS = [
+        { num: 1, char: 'Z', row: 6, col: 11 }, // aus VARIZEN
+        { num: 2, char: 'I', row: 8, col: 7 },  // aus LIGATUR
+        { num: 3, char: 'R', row: 6, col: 9 },  // aus PFORTADER (Kreuzung VARIZEN)
+        { num: 4, char: 'R', row: 10, col: 1 }, // aus BETABLOCKER
+        { num: 5, char: 'H', row: 10, col: 3 }, // aus TEERSTUHL
+        { num: 6, char: 'O', row: 3, col: 5 },  // aus GASTROSKOPIE
+        { num: 7, char: 'S', row: 3, col: 2 },  // aus GASTROSKOPIE
+        { num: 8, char: 'E', row: 11, col: 4 }  // aus LEBER
+      ];
+      const solutionCellMap = new Map(
+        SOLUTION_CELLS.map(sc => [`${sc.row}-${sc.col}`, sc])
+      );
+
+      // ============================================================
+      // 2. ZUSTANDSVARIABLEN
+      // ============================================================
+      let gridModel = [];        // 2D-Array: { solution, user, words[], startIds[] } | null
+      let activeWordId = 1;
+      let cursorPos = { row: 3, col: 9 };
+      let solvedIds = new Set();
+      let streak = 0;
+      let bestStreak = 0;
+      let mistakes = 0;
+      let shuffledBank = [];
+      let feedbackTimer = null;
+      let confettiAnimId = null;
+
+      // DOM-Referenzen
+      const gridEl = document.getElementById('crossword-grid');
+      const bankEl = document.getElementById('word-bank');
+      const progressLabel = document.getElementById('progress-label');
+      const progressBar = document.getElementById('progress-bar');
+      const streakBadge = document.getElementById('streak-badge');
+      const streakCountEl = document.getElementById('streak-count');
+      const mistakesCountEl = document.getElementById('mistakes-count');
+      const activeClueCard = document.getElementById('active-clue-card');
+      const activeClueNum = document.getElementById('active-clue-number');
+      const activeClueMeta = document.getElementById('active-clue-meta');
+      const activeClueSolvedBadge = document.getElementById('active-clue-solved-badge');
+      const activeClueText = document.getElementById('active-clue-text');
+      const feedbackBanner = document.getElementById('feedback-banner');
+      const keyboardProxy = document.getElementById('keyboard-proxy');
+      const cluesModal = document.getElementById('clues-modal');
+      const allCluesList = document.getElementById('all-clues-list');
+      const winModal = document.getElementById('win-modal');
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const solutionSlotsEl = document.getElementById('solution-slots');
+      const solutionProgressText = document.getElementById('solution-progress-text');
+      const solutionExplanation = document.getElementById('solution-explanation');
+      const solutionBarCard = document.getElementById('solution-bar-card');
+      const prevFilledSolutionNums = new Set();
+
+      // ============================================================
+      // 3. HILFSFUNKTIONEN
+      // ============================================================
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function getWordById(id) {
+        return WORDS.find(w => w.id === id);
+      }
+
+      function getWordCells(word) {
+        const cells = [];
+        for (let i = 0; i < word.answer.length; i++) {
+          const r = word.row + (word.dir === 'V' ? i : 0);
+          const c = word.col + (word.dir === 'H' ? i : 0);
+          cells.push({ row: r, col: c, char: word.answer[i] });
+        }
+        return cells;
+      }
+
+      function cellKey(r, c) {
+        return `${r}-${c}`;
+      }
+
+      function getCellElement(r, c) {
+        return gridEl.querySelector(`[data-row="${r}"][data-col="${c}"]`);
+      }
+
+      function buildGridModel() {
+        gridModel = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        WORDS.forEach(word => {
+          const cells = getWordCells(word);
+          cells.forEach((pos, idx) => {
+            if (!gridModel[pos.row][pos.col]) {
+              gridModel[pos.row][pos.col] = {
+                solution: pos.char,
+                user: '',
+                words: [],
+                startIds: []
+              };
+            }
+            gridModel[pos.row][pos.col].words.push(word.id);
+            if (idx === 0) {
+              gridModel[pos.row][pos.col].startIds.push(word.id);
+            }
+          });
+        });
+      }
+
+      // ============================================================
+      // 4. RENDERING
+      // ============================================================
+      function renderGrid() {
+        gridEl.innerHTML = '';
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = gridModel[r][c];
+            const div = document.createElement('div');
+            div.dataset.row = r;
+            div.dataset.col = c;
+
+            if (!cell) {
+              div.className = 'cw-cell empty';
+              gridEl.appendChild(div);
+              continue;
+            }
+
+            div.className = 'cw-cell playable';
+            div.setAttribute('role', 'gridcell');
+            div.setAttribute('aria-label', `Zeile ${r + 1}, Spalte ${c + 1}`);
+
+            if (cell.startIds.length > 0) {
+              const numSpan = document.createElement('span');
+              numSpan.className = 'cell-num';
+              numSpan.textContent = cell.startIds.sort((a, b) => a - b).join('/');
+              div.appendChild(numSpan);
+            }
+
+            const solInfo = solutionCellMap.get(cellKey(r, c));
+            if (solInfo) {
+              div.classList.add('solution-cell');
+              const solBadge = document.createElement('span');
+              solBadge.className = 'sol-badge';
+              solBadge.textContent = solInfo.num;
+              div.appendChild(solBadge);
+            }
+
+            const letterSpan = document.createElement('span');
+            letterSpan.className = 'cell-letter';
+            letterSpan.textContent = cell.user;
+            div.appendChild(letterSpan);
+
+            div.addEventListener('click', () => handleCellClick(r, c));
+            gridEl.appendChild(div);
+          }
+        }
+        updateGridHighlights();
+      }
+
+      function renderSolutionBar() {
+        solutionSlotsEl.innerHTML = '';
+        let revealedCount = 0;
+
+        SOLUTION_CELLS.forEach(sc => {
+          const cell = gridModel[sc.row][sc.col];
+          const isRevealed = cell && cell.user.toUpperCase() === sc.char;
+          if (isRevealed) revealedCount++;
+
+          const slot = document.createElement('div');
+          slot.className = 'solution-slot aspect-square rounded-xl border-2 border-amber-200/80 bg-amber-50/40 flex flex-col items-center justify-center font-extrabold text-base sm:text-lg text-amber-300 select-none';
+
+          if (isRevealed) {
+            slot.classList.add('filled');
+            if (!prevFilledSolutionNums.has(sc.num)) {
+              slot.classList.add('anim-slot-pop');
+              prevFilledSolutionNums.add(sc.num);
+            }
+          } else {
+            prevFilledSolutionNums.delete(sc.num);
+          }
+
+          if (revealedCount === SOLUTION_CELLS.length && isRevealed) {
+            slot.classList.add('complete-glow');
+          }
+
+          slot.innerHTML = `
+            <span class="absolute top-0.5 left-1 text-[8px] sm:text-[9px] font-bold leading-none ${isRevealed ? 'text-amber-700' : 'text-amber-400'}">${sc.num}</span>
+            <span class="mt-1 leading-none">${isRevealed ? sc.char : ''}</span>
+          `;
+          solutionSlotsEl.appendChild(slot);
+        });
+
+        solutionProgressText.textContent = `${revealedCount} / ${SOLUTION_CELLS.length} Buchstaben`;
+
+        if (revealedCount === SOLUTION_CELLS.length) {
+          solutionExplanation.classList.remove('hidden');
+          solutionBarCard.classList.add('border-amber-400', 'shadow-md');
+          solutionBarCard.classList.remove('border-amber-200/90');
+        } else {
+          solutionExplanation.classList.add('hidden');
+          solutionBarCard.classList.remove('border-amber-400', 'shadow-md');
+          solutionBarCard.classList.add('border-amber-200/90');
+        }
+      }
+
+      function updateGridHighlights() {
+        const activeWord = getWordById(activeWordId);
+        const activeCoords = new Set(getWordCells(activeWord).map(p => cellKey(p.row, p.col)));
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = gridModel[r][c];
+            if (!cell) continue;
+            const el = getCellElement(r, c);
+            if (!el) continue;
+
+            const isSolved = cell.words.some(id => solvedIds.has(id));
+            const isActiveWord = activeCoords.has(cellKey(r, c));
+            const isCursor = cursorPos.row === r && cursorPos.col === c;
+
+            el.classList.toggle('solved', isSolved);
+            el.classList.toggle('active-word', isActiveWord);
+            el.classList.toggle('active-cursor', isCursor);
+
+            const letterEl = el.querySelector('.cell-letter');
+            if (letterEl) letterEl.textContent = cell.user;
+          }
+        }
+        renderSolutionBar();
+      }
+
+      function renderStatus() {
+        const solvedCount = solvedIds.size;
+        const total = WORDS.length;
+        progressLabel.textContent = `${solvedCount} von ${total} gelöst`;
+        progressBar.style.width = `${(solvedCount / total) * 100}%`;
+        streakCountEl.textContent = String(streak);
+        mistakesCountEl.textContent = String(mistakes);
+      }
+
+      function renderActiveClue() {
+        const word = getWordById(activeWordId);
+        const isSolved = solvedIds.has(word.id);
+
+        activeClueNum.textContent = word.id;
+        activeClueMeta.textContent = `${word.answer.length} Buchstaben`;
+        activeClueText.textContent = word.clue;
+
+        if (isSolved) {
+          activeClueSolvedBadge.classList.remove('hidden');
+          activeClueCard.classList.remove('border-indigo-200');
+          activeClueCard.classList.add('border-emerald-300', 'bg-emerald-50/40');
+        } else {
+          activeClueSolvedBadge.classList.add('hidden');
+          activeClueCard.classList.add('border-indigo-200');
+          activeClueCard.classList.remove('border-emerald-300', 'bg-emerald-50/40');
+        }
+      }
+
+      function renderWordBank() {
+        bankEl.innerHTML = '';
+        shuffledBank.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = item;
+          btn.dataset.word = item;
+
+          const matchedWord = WORDS.find(w => w.answer === item);
+          const isUsed = matchedWord && solvedIds.has(matchedWord.id);
+
+          btn.className = 'word-chip px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold tracking-wide shadow-sm';
+          if (isUsed) {
+            btn.classList.add('used');
+            btn.disabled = true;
+          } else {
+            btn.classList.add(
+              'bg-slate-50',
+              'border-slate-200',
+              'text-slate-800',
+              'hover:border-indigo-400',
+              'hover:bg-indigo-50',
+              'hover:text-indigo-800'
+            );
+          }
+
+          btn.addEventListener('click', (e) => handleBankChipClick(item, e.currentTarget));
+          bankEl.appendChild(btn);
+        });
+      }
+
+      function renderAllCluesList() {
+        allCluesList.innerHTML = '';
+        WORDS.forEach(word => {
+          const isSolved = solvedIds.has(word.id);
+          const isActive = word.id === activeWordId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-3.5 rounded-2xl border-2 transition flex items-start gap-3 ${
+            isSolved
+              ? 'bg-emerald-50 border-emerald-200'
+              : isActive
+              ? 'bg-indigo-50 border-indigo-400'
+              : 'bg-slate-50 border-slate-200 hover:border-indigo-300'
+          }`;
+
+          btn.innerHTML = `
+            <span class="shrink-0 w-7 h-7 rounded-lg font-extrabold text-xs flex items-center justify-center ${
+              isSolved ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white'
+            }">${isSolved ? '✓' : word.id}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-slate-800 leading-snug">${word.clue}</div>
+              <div class="mt-1 text-xs font-bold ${isSolved ? 'text-emerald-700' : 'text-slate-500'}">
+                ${isSolved ? word.answer : `${word.answer.length} Buchstaben`}
+              </div>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => {
+            selectWord(word.id);
+            closeCluesModal();
+          });
+          allCluesList.appendChild(btn);
+        });
+      }
+
+      function showFeedback(message, type) {
+        if (feedbackTimer) clearTimeout(feedbackTimer);
+        feedbackBanner.className = 'text-center text-xs sm:text-sm font-bold py-2 px-4 rounded-xl transition-all';
+        if (type === 'success') {
+          feedbackBanner.classList.add('bg-emerald-100', 'text-emerald-800', 'border', 'border-emerald-200');
+        } else if (type === 'error') {
+          feedbackBanner.classList.add('bg-rose-100', 'text-rose-800', 'border', 'border-rose-200');
+        } else {
+          feedbackBanner.classList.add('bg-amber-100', 'text-amber-800', 'border', 'border-amber-200');
+        }
+        feedbackBanner.textContent = message;
+        feedbackBanner.classList.remove('hidden');
+
+        feedbackTimer = setTimeout(() => {
+          feedbackBanner.classList.add('hidden');
+        }, 2200);
+      }
+
+      // ============================================================
+      // 5. EFFEKTE (3D-Flip, Glow, Funken, Bounce, Shake, Konfetti)
+      // ============================================================
+      function animateWordSolved(word) {
+        const cells = getWordCells(word);
+        cells.forEach((pos, idx) => {
+          const el = getCellElement(pos.row, pos.col);
+          if (!el) return;
+          el.classList.remove('anim-flip', 'anim-glow');
+          void el.offsetWidth;
+          el.style.animationDelay = `${idx * 45}ms`;
+          el.classList.add('anim-flip');
+          setTimeout(() => {
+            el.style.animationDelay = '0ms';
+            el.classList.add('anim-glow');
+          }, idx * 45 + 180);
+        });
+      }
+
+      function spawnSparkles(targetEl) {
+        const rect = targetEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const colors = ['#10b981', '#6366f1', '#f59e0b', '#14b8a6', '#f43f5e'];
+
+        for (let i = 0; i < 14; i++) {
+          const p = document.createElement('span');
+          p.className = 'sparkle-particle';
+          const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.4;
+          const dist = 34 + Math.random() * 34;
+          p.style.left = `${cx}px`;
+          p.style.top = `${cy}px`;
+          p.style.backgroundColor = colors[i % colors.length];
+          p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+          p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 680);
+        }
+      }
+
+      function triggerStreakBounce() {
+        streakBadge.classList.remove('anim-bounce');
+        void streakBadge.offsetWidth;
+        streakBadge.classList.add('anim-bounce');
+      }
+
+      function triggerWrongShake(chipEl) {
+        activeClueCard.classList.remove('anim-shake', 'border-rose-400');
+        void activeClueCard.offsetWidth;
+        activeClueCard.classList.add('anim-shake', 'border-rose-400');
+        setTimeout(() => {
+          activeClueCard.classList.remove('border-rose-400');
+        }, 480);
+
+        if (chipEl) {
+          chipEl.classList.remove('anim-shake', 'wrong-flash');
+          void chipEl.offsetWidth;
+          chipEl.classList.add('anim-shake', 'wrong-flash');
+          setTimeout(() => {
+            chipEl.classList.remove('wrong-flash', 'anim-shake');
+          }, 520);
+        }
+      }
+
+      function startConfetti() {
+        const ctx = confettiCanvas.getContext('2d');
+        const width = (confettiCanvas.width = window.innerWidth);
+        const height = (confettiCanvas.height = window.innerHeight);
+        const colors = ['#6366f1', '#14b8a6', '#10b981', '#f59e0b', '#fb7185', '#38bdf8'];
+
+        const pieces = Array.from({ length: 120 }, () => ({
+          x: Math.random() * width,
+          y: -20 - Math.random() * height * 0.5,
+          w: 6 + Math.random() * 6,
+          h: 6 + Math.random() * 10,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: 2.5 + Math.random() * 3.5,
+          vx: (Math.random() - 0.5) * 2.2,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.16
+        }));
+
+        function loop() {
+          ctx.clearRect(0, 0, width, height);
+          let alive = 0;
+          pieces.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y < height + 30) alive++;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+
+          if (alive > 0) {
+            confettiAnimId = requestAnimationFrame(loop);
+          } else {
+            ctx.clearRect(0, 0, width, height);
+          }
+        }
+        loop();
+      }
+
+      function stopConfetti() {
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        const ctx = confettiCanvas.getContext('2d');
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+
+      // ============================================================
+      // 6. SPIELLOGIK & INTERAKTION
+      // ============================================================
+      function selectWord(wordId, keepCursor = null) {
+        activeWordId = wordId;
+        const word = getWordById(wordId);
+        if (keepCursor) {
+          cursorPos = keepCursor;
+        } else {
+          // Erstes leeres Feld im Wort fokussieren, sonst Startfeld
+          const cells = getWordCells(word);
+          const firstEmpty = cells.find(p => !gridModel[p.row][p.col].user);
+          cursorPos = firstEmpty
+            ? { row: firstEmpty.row, col: firstEmpty.col }
+            : { row: word.row, col: word.col };
+        }
+        updateGridHighlights();
+        renderActiveClue();
+      }
+
+      function handleCellClick(r, c) {
+        const cell = gridModel[r][c];
+        if (!cell) return;
+
+        // Bei Schnittpunkt zwischen den Wörtern umschalten
+        if (cell.words.length > 1) {
+          if (cursorPos.row === r && cursorPos.col === c) {
+            const idx = cell.words.indexOf(activeWordId);
+            activeWordId = cell.words[(idx + 1) % cell.words.length];
+          } else if (!cell.words.includes(activeWordId)) {
+            activeWordId = cell.words[0];
+          }
+        } else {
+          activeWordId = cell.words[0];
+        }
+
+        cursorPos = { row: r, col: c };
+        updateGridHighlights();
+        renderActiveClue();
+
+        // Fokus auf Tastatur-Proxy für Eingabe
+        keyboardProxy.value = '';
+        keyboardProxy.focus({ preventScroll: true });
+      }
+
+      function markWordSolved(word, sourceChipEl = null) {
+        if (solvedIds.has(word.id)) return;
+        solvedIds.add(word.id);
+
+        getWordCells(word).forEach(pos => {
+          gridModel[pos.row][pos.col].user = pos.char;
+        });
+
+        streak += 1;
+        if (streak > bestStreak) bestStreak = streak;
+
+        updateGridHighlights();
+        animateWordSolved(word);
+        renderStatus();
+        renderWordBank();
+        renderActiveClue();
+        triggerStreakBounce();
+
+        if (sourceChipEl) spawnSparkles(sourceChipEl);
+        showFeedback(`Richtig! „${word.answer}“ gelöst.`, 'success');
+
+        if (solvedIds.size === WORDS.length) {
+          setTimeout(() => {
+            showWinModal();
+          }, 650);
+        } else {
+          // Automatisch zur nächsten ungelösten Frage springen
+          setTimeout(() => jumpToNextUnsolved(), 550);
+        }
+      }
+
+      function checkAllWordsComplete() {
+        WORDS.forEach(word => {
+          if (solvedIds.has(word.id)) return;
+          const isMatch = getWordCells(word).every(
+            pos => gridModel[pos.row][pos.col].user.toUpperCase() === pos.char
+          );
+          if (isMatch) {
+            markWordSolved(word, null);
+          }
+        });
+      }
+
+      function handleBankChipClick(wordText, chipEl) {
+        const activeWord = getWordById(activeWordId);
+        if (solvedIds.has(activeWord.id)) {
+          showFeedback('Diese Frage ist bereits gelöst!', 'info');
+          return;
+        }
+
+        if (activeWord.answer === wordText) {
+          markWordSolved(activeWord, chipEl);
+        } else {
+          mistakes += 1;
+          streak = 0;
+          renderStatus();
+          triggerWrongShake(chipEl);
+          showFeedback('Das passt leider nicht zur aktiven Frage.', 'error');
+        }
+      }
+
+      function jumpToNextUnsolved() {
+        const currentIdx = WORDS.findIndex(w => w.id === activeWordId);
+        for (let step = 1; step <= WORDS.length; step++) {
+          const next = WORDS[(currentIdx + step) % WORDS.length];
+          if (!solvedIds.has(next.id)) {
+            selectWord(next.id);
+            return;
+          }
+        }
+      }
+
+      function moveActiveWord(delta) {
+        const idx = WORDS.findIndex(w => w.id === activeWordId);
+        const nextIdx = (idx + delta + WORDS.length) % WORDS.length;
+        selectWord(WORDS[nextIdx].id);
+      }
+
+      function revealHint() {
+        const word = getWordById(activeWordId);
+        if (solvedIds.has(word.id)) {
+          showFeedback('Dieses Wort ist schon vollständig gelöst.', 'info');
+          return;
+        }
+
+        const cells = getWordCells(word);
+        const unrevealed = cells.filter(
+          pos => gridModel[pos.row][pos.col].user.toUpperCase() !== pos.char
+        );
+
+        if (unrevealed.length === 0) return;
+
+        const target = unrevealed[0];
+        gridModel[target.row][target.col].user = target.char;
+        cursorPos = { row: target.row, col: target.col };
+
+        updateGridHighlights();
+        const el = getCellElement(target.row, target.col);
+        if (el) {
+          el.classList.remove('anim-flip');
+          void el.offsetWidth;
+          el.classList.add('anim-flip');
+        }
+
+        showFeedback(`Hinweis: Buchstabe „${target.char}“ aufgedeckt.`, 'info');
+        checkAllWordsComplete();
+      }
+
+      function handleLetterInput(letter) {
+        const char = letter.toUpperCase().replace(/[^A-ZÄÖÜ]/g, '');
+        if (!char) return;
+        const single = char[char.length - 1];
+
+        const cell = gridModel[cursorPos.row][cursorPos.col];
+        if (!cell) return;
+
+        cell.user = single;
+        updateGridHighlights();
+
+        const el = getCellElement(cursorPos.row, cursorPos.col);
+        if (el) {
+          el.classList.remove('anim-flip');
+          void el.offsetWidth;
+          el.classList.add('anim-flip');
+        }
+
+        checkAllWordsComplete();
+
+        // Nächstes Feld im aktiven Wort ansteuern
+        const word = getWordById(activeWordId);
+        const cells = getWordCells(word);
+        const curIdx = cells.findIndex(p => p.row === cursorPos.row && p.col === cursorPos.col);
+        if (curIdx >= 0 && curIdx < cells.length - 1) {
+          cursorPos = { row: cells[curIdx + 1].row, col: cells[curIdx + 1].col };
+          updateGridHighlights();
+        }
+      }
+
+      function handleBackspace() {
+        const cell = gridModel[cursorPos.row][cursorPos.col];
+        if (!cell) return;
+
+        if (cell.user) {
+          cell.user = '';
+          updateGridHighlights();
+        } else {
+          const word = getWordById(activeWordId);
+          const cells = getWordCells(word);
+          const curIdx = cells.findIndex(p => p.row === cursorPos.row && p.col === cursorPos.col);
+          if (curIdx > 0) {
+            cursorPos = { row: cells[curIdx - 1].row, col: cells[curIdx - 1].col };
+            gridModel[cursorPos.row][cursorPos.col].user = '';
+            updateGridHighlights();
+          }
+        }
+      }
+
+      function handleArrowKey(key) {
+        const deltas = {
+          ArrowUp: [-1, 0],
+          ArrowDown: [1, 0],
+          ArrowLeft: [0, -1],
+          ArrowRight: [0, 1]
+        };
+        const [dr, dc] = deltas[key] || [0, 0];
+        let nr = cursorPos.row + dr;
+        let nc = cursorPos.col + dc;
+
+        while (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+          if (gridModel[nr][nc]) {
+            cursorPos = { row: nr, col: nc };
+            if (!gridModel[nr][nc].words.includes(activeWordId)) {
+              activeWordId = gridModel[nr][nc].words[0];
+            }
+            updateGridHighlights();
+            renderActiveClue();
+            return;
+          }
+          nr += dr;
+          nc += dc;
+        }
+      }
+
+      function openCluesModal() {
+        renderAllCluesList();
+        cluesModal.classList.remove('hidden');
+      }
+
+      function closeCluesModal() {
+        cluesModal.classList.add('hidden');
+      }
+
+      function showWinModal() {
+        document.getElementById('stat-solved').textContent = `${solvedIds.size}/${WORDS.length}`;
+        document.getElementById('stat-best-streak').textContent = String(bestStreak);
+        document.getElementById('stat-mistakes').textContent = String(mistakes);
+        winModal.classList.remove('hidden');
+        startConfetti();
+      }
+
+      function restartGame() {
+        stopConfetti();
+        winModal.classList.add('hidden');
+        closeCluesModal();
+        solvedIds.clear();
+        prevFilledSolutionNums.clear();
+        streak = 0;
+        bestStreak = 0;
+        mistakes = 0;
+        buildGridModel();
+        shuffledBank = shuffleArray([...WORDS.map(w => w.answer), ...DISTRACTORS]);
+        activeWordId = 1;
+        cursorPos = { row: WORDS[0].row, col: WORDS[0].col };
+        renderGrid();
+        renderStatus();
+        renderActiveClue();
+        renderWordBank();
+        showFeedback('Spiel neu gestartet & Wortbank gemischt!', 'info');
+      }
+
+      // ============================================================
+      // 7. EVENT LISTENER
+      // ============================================================
+      document.getElementById('btn-prev').addEventListener('click', () => moveActiveWord(-1));
+      document.getElementById('btn-next').addEventListener('click', () => moveActiveWord(1));
+      document.getElementById('btn-hint').addEventListener('click', revealHint);
+      document.getElementById('btn-all-clues').addEventListener('click', openCluesModal);
+      document.getElementById('btn-close-clues').addEventListener('click', closeCluesModal);
+      document.getElementById('btn-restart').addEventListener('click', restartGame);
+      document.getElementById('btn-play-again').addEventListener('click', restartGame);
+
+      cluesModal.addEventListener('click', (e) => {
+        if (e.target === cluesModal) closeCluesModal();
+      });
+
+      // Desktop-Tastatursteuerung
+      window.addEventListener('keydown', (e) => {
+        if (!cluesModal.classList.contains('hidden') || !winModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') closeCluesModal();
+          return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key.startsWith('Arrow')) {
+          e.preventDefault();
+          handleArrowKey(e.key);
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          handleBackspace();
+        } else if (/^[a-zA-ZäöüÄÖÜ]$/.test(e.key)) {
+          e.preventDefault();
+          handleLetterInput(e.key);
+        }
+      });
+
+      // Mobil-Tastatur-Proxy
+      keyboardProxy.addEventListener('input', (e) => {
+        const val = e.target.value;
+        if (val) {
+          handleLetterInput(val);
+          e.target.value = '';
+        }
+      });
+
+      // Initialisierung beim Laden
+      function init() {
+        buildGridModel();
+        shuffledBank = shuffleArray([...WORDS.map(w => w.answer), ...DISTRACTORS]);
+        renderGrid();
+        renderStatus();
+        renderActiveClue();
+        renderWordBank();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
